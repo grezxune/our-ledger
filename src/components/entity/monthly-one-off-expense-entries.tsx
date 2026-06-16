@@ -5,7 +5,7 @@ import { CirclePlus, Trash2 } from "lucide-react";
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
 import { Button } from "@/components/ui/button";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
-import { InputField, SelectField } from "@/components/ui/field";
+import { CurrencyInputField, InputField, SelectField } from "@/components/ui/field";
 import type { BudgetOneOffExpenseEntry, EntityAccount } from "@/lib/domain/types";
 
 interface MonthlyOneOffExpenseEntriesProps {
@@ -40,7 +40,7 @@ export function MonthlyOneOffExpenseEntries({
   const accountOptions = useMemo(
     () =>
       accounts.map((account) => ({
-        label: `${account.name} (${account.source === "plaid" ? "Plaid" : "Manual"})`,
+        label: account.name,
         value: account.id,
       })),
     [accounts],
@@ -94,7 +94,7 @@ export function MonthlyOneOffExpenseEntries({
         <input name="month" type="hidden" value={month} />
         <SelectField label="Account" name="accountId" options={accountOptions} required />
         <InputField autoComplete="off" label="Expense" name="name" placeholder="Unexpected repair" required />
-        <InputField label="Amount" min="0.01" name="amount" placeholder="0.00" required step="0.01" type="number" />
+        <CurrencyInputField label="Amount" min="0.01" name="amount" placeholder="0.00" required step="0.01" />
         <InputField autoComplete="off" label="Notes" name="notes" placeholder="Optional" />
         <div className="flex items-end lg:justify-end">
           <Button

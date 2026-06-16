@@ -2,7 +2,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import {
   auditMetadataValidator,
-  accountSourceValidator,
+  accountPurposeValidator,
   budgetPeriodValidator,
   entityAddressValidator,
   entityTypeValidator,
@@ -10,6 +10,9 @@ import {
   membershipRoleValidator,
   platformRoleValidator,
   recurrenceValidator,
+  statementDirectionValidator,
+  statementSourceValidator,
+  statementStatusValidator,
   transactionKindValidator,
   transactionStatusValidator,
   transactionTypeValidator,
@@ -61,7 +64,6 @@ export default defineSchema({
 
   transactions: defineTable({
     entityId: v.id("entities"),
-    source: v.union(v.literal("manual"), v.literal("plaid")),
     kind: transactionKindValidator,
     type: transactionTypeValidator,
     status: transactionStatusValidator,
@@ -71,6 +73,7 @@ export default defineSchema({
     notes: v.optional(v.string()),
     payee: v.optional(v.string()),
     recurrence: v.optional(recurrenceValidator),
+    source: v.optional(v.string()), // legacy import field, no longer written; clear via accounts/legacyCleanup
     createdByUserId: v.id("users"),
     createdByEmail: v.string(),
     createdAt: v.string(),
@@ -194,16 +197,54 @@ export default defineSchema({
     entityId: v.id("entities"),
     name: v.string(),
     currency: v.string(),
-    source: accountSourceValidator,
+    purpose: v.optional(accountPurposeValidator),
     institutionId: v.optional(v.id("entityInstitutions")),
     institutionName: v.optional(v.string()),
-    plaidAccountId: v.optional(v.string()),
+    source: v.optional(v.string()), // legacy import field, no longer written; clear via accounts/legacyCleanup
     createdByUserId: v.id("users"),
     createdAt: v.string(),
     updatedAt: v.string(),
   })
     .index("by_entityId", ["entityId"])
-    .index("by_entityId_source", ["entityId", "source"]),
+    .index("by_entityId_purpose", ["entityId", "purpose"]),
+
+  statementImports: defineTable({
+    entityId: v.id("entities"),
+    budgetId: v.optional(v.id("entityBudgets")),
+    month: v.string(),
+    fileName: v.string(),
+    source: statementSourceValidator,
+    status: statementStatusValidator,
+    model: v.string(),
+    accountName: v.optional(v.string()),
+    summary: v.optional(v.string()),
+    totalSpendCents: v.number(),
+    totalIncomeCents: v.number(),
+    transactionCount: v.number(),
+    error: v.optional(v.string()),
+    ledgerImportedAt: v.optional(v.string()),
+    createdByUserId: v.id("users"),
+    createdByEmail: v.string(),
+    createdAt: v.string(),
+    updatedAt: v.string(),
+  })
+    .index("by_entityId", ["entityId"])
+    .index("by_entityId_month", ["entityId", "month"]),
+
+  statementTransactions: defineTable({
+    importId: v.id("statementImports"),
+    entityId: v.id("entities"),
+    month: v.string(),
+    date: v.string(),
+    description: v.string(),
+    merchant: v.optional(v.string()),
+    category: v.string(),
+    direction: statementDirectionValidator,
+    amountCents: v.number(),
+    createdAt: v.string(),
+  })
+    .index("by_importId", ["importId"])
+    .index("by_entityId_month", ["entityId", "month"]),
 
   entityInstitutions: defineTable({
     entityId: v.id("entities"),

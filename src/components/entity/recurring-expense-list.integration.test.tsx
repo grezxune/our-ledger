@@ -12,7 +12,7 @@ describe("recurring expense list", () => {
             entityId: "entity_1",
             name: "Main Checking",
             currency: "USD",
-            source: "manual",
+            purpose: "expense_funding",
             createdAt: "2026-01-01T00:00:00.000Z",
             updatedAt: "2026-01-01T00:00:00.000Z",
           },
@@ -34,7 +34,7 @@ describe("recurring expense list", () => {
             paidFromAccount: {
               id: "account_1",
               name: "Main Checking",
-              source: "manual",
+              purpose: "expense_funding",
             },
             createdAt: "2026-01-01T00:00:00.000Z",
             updatedAt: "2026-01-01T00:00:00.000Z",

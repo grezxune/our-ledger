@@ -9,6 +9,7 @@
  */
 
 import type * as accounts_index from "../accounts/index.js";
+import type * as accounts_legacyCleanup from "../accounts/legacyCleanup.js";
 import type * as accounts_mutations from "../accounts/mutations.js";
 import type * as accounts_queries from "../accounts/queries.js";
 import type * as audit_detail from "../audit/detail.js";
@@ -18,6 +19,7 @@ import type * as audit_queries from "../audit/queries.js";
 import type * as budgets_incomeMutations from "../budgets/incomeMutations.js";
 import type * as budgets_index from "../budgets/index.js";
 import type * as budgets_math from "../budgets/math.js";
+import type * as budgets_month from "../budgets/month.js";
 import type * as budgets_mutations from "../budgets/mutations.js";
 import type * as budgets_queries from "../budgets/queries.js";
 import type * as budgets_removeMutations from "../budgets/removeMutations.js";
@@ -49,6 +51,9 @@ import type * as lib_permissions from "../lib/permissions.js";
 import type * as lib_time from "../lib/time.js";
 import type * as lib_users from "../lib/users.js";
 import type * as lib_validators from "../lib/validators.js";
+import type * as statements_index from "../statements/index.js";
+import type * as statements_mutations from "../statements/mutations.js";
+import type * as statements_queries from "../statements/queries.js";
 import type * as storage_index from "../storage/index.js";
 import type * as storage_mutations from "../storage/mutations.js";
 import type * as storage_queries from "../storage/queries.js";
@@ -64,6 +69,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   "accounts/index": typeof accounts_index;
+  "accounts/legacyCleanup": typeof accounts_legacyCleanup;
   "accounts/mutations": typeof accounts_mutations;
   "accounts/queries": typeof accounts_queries;
   "audit/detail": typeof audit_detail;
@@ -73,6 +79,7 @@ declare const fullApi: ApiFromModules<{
   "budgets/incomeMutations": typeof budgets_incomeMutations;
   "budgets/index": typeof budgets_index;
   "budgets/math": typeof budgets_math;
+  "budgets/month": typeof budgets_month;
   "budgets/mutations": typeof budgets_mutations;
   "budgets/queries": typeof budgets_queries;
   "budgets/removeMutations": typeof budgets_removeMutations;
@@ -104,6 +111,9 @@ declare const fullApi: ApiFromModules<{
   "lib/time": typeof lib_time;
   "lib/users": typeof lib_users;
   "lib/validators": typeof lib_validators;
+  "statements/index": typeof statements_index;
+  "statements/mutations": typeof statements_mutations;
+  "statements/queries": typeof statements_queries;
   "storage/index": typeof storage_index;
   "storage/mutations": typeof storage_mutations;
   "storage/queries": typeof storage_queries;

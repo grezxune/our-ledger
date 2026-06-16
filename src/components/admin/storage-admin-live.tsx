@@ -2,7 +2,7 @@
 
 import type { FormEvent } from "react";
 import { useState } from "react";
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { Save } from "lucide-react";
 import type { Session } from "next-auth";
 import { api } from "@convex/_generated/api";
@@ -25,7 +25,13 @@ interface ConfigureStorageResponse {
  * Super-admin storage setup form using client submission and API validation.
  */
 export function StorageAdminLive({ session }: StorageAdminLiveProps) {
-  const storage = useQuery(api.storage.queries.getActive, {}) as StorageConfiguration | null | undefined;
+  // Wait for the Convex identity to attach before issuing the super-admin query,
+  // otherwise it is rejected during the auth bootstrap window.
+  const { isAuthenticated } = useConvexAuth();
+  const storage = useQuery(api.storage.queries.getActive, isAuthenticated ? {} : "skip") as
+    | StorageConfiguration
+    | null
+    | undefined;
   const showToast = useToastSignal();
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);

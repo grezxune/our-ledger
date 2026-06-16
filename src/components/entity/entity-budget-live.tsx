@@ -10,13 +10,14 @@ import { EntityBudgetLiveView } from "@/components/entity/entity-budget-live-vie
 import { useAuthUser } from "@/hooks/use-auth-user";
 import { calculateBudgetSummary } from "@/lib/budget/math";
 import { getCurrentMonthKey, isMonthKey } from "@/lib/budget/monthly";
+import { parseCurrencyInput } from "@/lib/currency-input";
 import {
   ADD_ACCOUNT_OPTION,
   ADD_EXPENSE_CATEGORY_OPTION,
   ADD_INSTITUTION_OPTION,
   parseCheckboxValue,
 } from "@/lib/domain/expense-form";
-import type { BudgetMonthlySnapshot, BudgetPeriod, EntityAccount, EntityBudget } from "@/lib/domain/types";
+import type { AccountPurpose, BudgetMonthlySnapshot, BudgetPeriod, EntityAccount, EntityBudget } from "@/lib/domain/types";
 import type { ToastKey } from "@/lib/navigation/toast";
 import { withToast } from "@/lib/navigation/toast";
 
@@ -163,7 +164,12 @@ export function EntityBudgetLive({ entityId, currency, mode = "full" }: EntityBu
           status: "active",
           incomeSources: [],
           recurringExpenses: [],
-          summary: { projectedIncomeCents: 0, projectedExpenseCents: 0, expectedRemainingCents: 0 },
+          summary: {
+            projectedIncomeCents: 0,
+            projectedExpenseCents: 0,
+            expectedMonthlyFundingNeedCents: 0,
+            expectedRemainingCents: 0,
+          },
           createdAt: now,
           updatedAt: now,
         },
@@ -285,14 +291,14 @@ export function EntityBudgetLive({ entityId, currency, mode = "full" }: EntityBu
 
   const addIncomeSourceAction = useCallback(async (formData: FormData) => {
     if (!activeBudget) throw new Error("Budget not found.");
-    const amount = Number(formData.get("amount") || 0);
+    const amount = parseCurrencyInput(formData.get("amount"));
     if (!Number.isFinite(amount) || amount <= 0) throw new Error("Income amount must be greater than zero.");
     await addIncomeSource({ userId: requireUserId(), budgetId: activeBudget.id as Id<"entityBudgets">, input: { name: String(formData.get("name") || "Income Source").trim(), amountCents: Math.round(amount * 100), cadence: (formData.get("cadence") as "weekly" | "monthly" | "yearly") || "monthly", notes: String(formData.get("notes") || "").trim() || undefined } });
     showToast("income-source-added");
   }, [activeBudget, addIncomeSource, requireUserId, showToast]);
 
   const updateIncomeSourceAction = useCallback(async (incomeSourceId: string, formData: FormData) => {
-    const payload = { name: String(formData.get("name") || "Income Source").trim(), amountCents: Math.round(Number(formData.get("amount") || 0) * 100), cadence: (formData.get("cadence") as "weekly" | "monthly" | "yearly") || "monthly", notes: String(formData.get("notes") || "").trim() || undefined };
+    const payload = { name: String(formData.get("name") || "Income Source").trim(), amountCents: Math.round(parseCurrencyInput(formData.get("amount")) * 100), cadence: (formData.get("cadence") as "weekly" | "monthly" | "yearly") || "monthly", notes: String(formData.get("notes") || "").trim() || undefined };
     if (!Number.isFinite(payload.amountCents) || payload.amountCents <= 0) throw new Error("Income amount must be greater than zero.");
     try {
       await updateIncomeSource({ userId: requireUserId(), incomeSourceId: incomeSourceId as Id<"budgetIncomeSources">, input: payload });
@@ -313,7 +319,7 @@ export function EntityBudgetLive({ entityId, currency, mode = "full" }: EntityBu
 
   const addRecurringExpenseAction = useCallback(async (formData: FormData) => {
     if (!activeBudget) throw new Error("Budget not found.");
-    const amount = Number(formData.get("amount") || 0);
+    const amount = parseCurrencyInput(formData.get("amount"));
     const accountId = String(formData.get("accountId") || "").trim();
     const categoryId = String(formData.get("categoryId") || "").trim();
     const autoPay = parseCheckboxValue(formData, "autoPay");
@@ -325,7 +331,7 @@ export function EntityBudgetLive({ entityId, currency, mode = "full" }: EntityBu
   }, [activeBudget, addRecurringExpense, requireUserId, showToast]);
 
   const updateRecurringExpenseAction = useCallback(async (recurringExpenseId: string, formData: FormData) => {
-    const amount = Number(formData.get("amount") || 0);
+    const amount = parseCurrencyInput(formData.get("amount"));
     const accountId = String(formData.get("accountId") || "").trim();
     const categoryId = String(formData.get("categoryId") || "").trim();
     const autoPay = parseCheckboxValue(formData, "autoPay");
@@ -361,7 +367,7 @@ export function EntityBudgetLive({ entityId, currency, mode = "full" }: EntityBu
     if (!activeBudget) throw new Error("Budget not found.");
     const month = String(formData.get("month") || snapshotMonth).trim();
     const accountId = String(formData.get("accountId") || "").trim();
-    const amount = Number(formData.get("amount") || 0);
+    const amount = parseCurrencyInput(formData.get("amount"));
     if (!accountId || accountId === ADD_ACCOUNT_OPTION) throw new Error("Please choose an account.");
     if (!Number.isFinite(amount) || amount <= 0) throw new Error("Income amount must be greater than zero.");
     await addUnplannedIncomeSource({
@@ -390,7 +396,7 @@ export function EntityBudgetLive({ entityId, currency, mode = "full" }: EntityBu
     if (!activeBudget) throw new Error("Budget not found.");
     const month = String(formData.get("month") || snapshotMonth).trim();
     const accountId = String(formData.get("accountId") || "").trim();
-    const amount = Number(formData.get("amount") || 0);
+    const amount = parseCurrencyInput(formData.get("amount"));
     if (!accountId || accountId === ADD_ACCOUNT_OPTION) throw new Error("Please choose an account.");
     if (!Number.isFinite(amount) || amount <= 0) throw new Error("Expense amount must be greater than zero.");
     await addOneOffExpenseEntry({
@@ -419,7 +425,7 @@ export function EntityBudgetLive({ entityId, currency, mode = "full" }: EntityBu
     if (!activeBudget) throw new Error("Budget not found.");
     const month = String(formData.get("month") || snapshotMonth).trim();
     const accountId = String(formData.get("accountId") || "").trim();
-    const balance = Number(formData.get("balance") || 0);
+    const balance = parseCurrencyInput(formData.get("balance"));
     if (!accountId || accountId === ADD_ACCOUNT_OPTION) throw new Error("Please choose an account.");
     if (!Number.isFinite(balance)) throw new Error("Balance must be a valid number.");
     await upsertMonthlyAccountBalance({
@@ -447,8 +453,8 @@ export function EntityBudgetLive({ entityId, currency, mode = "full" }: EntityBu
     if (!activeBudget) throw new Error("Budget not found.");
     const month = String(formData.get("month") || snapshotMonth).trim();
     const accountId = String(formData.get("accountId") || "").trim();
-    const statementBalance = Number(formData.get("statementBalance") || 0);
-    const ledgerBalance = Number(formData.get("ledgerBalance") || 0);
+    const statementBalance = parseCurrencyInput(formData.get("statementBalance"));
+    const ledgerBalance = parseCurrencyInput(formData.get("ledgerBalance"));
     if (!accountId) throw new Error("Please choose an account.");
     if (!Number.isFinite(statementBalance)) throw new Error("Statement balance must be a valid number.");
     if (!Number.isFinite(ledgerBalance)) throw new Error("Ledger balance must be a valid number.");
@@ -475,12 +481,21 @@ export function EntityBudgetLive({ entityId, currency, mode = "full" }: EntityBu
   }, [removeCreditCardReconciliation, requireUserId, showToast]);
 
   const createAccountAction = useCallback(async (formData: FormData) => {
-    const source = (formData.get("source") as "manual" | "plaid") || "manual";
     const institutionId = String(formData.get("institutionId") || "").trim();
     const name = String(formData.get("name") || "Checking Account").trim();
+    const purpose = (formData.get("purpose") as AccountPurpose) || "other";
     if (!institutionId || institutionId === ADD_INSTITUTION_OPTION) throw new Error("Please select a valid institution.");
-    const accountId = await createAccount({ userId: requireUserId(), entityId: resolvedEntityId, input: { name, currency: String(formData.get("currency") || "USD").trim(), source, institutionId: institutionId as Id<"entityInstitutions">, plaidAccountId: source === "plaid" ? String(formData.get("plaidAccountId") || "").trim() || undefined : undefined } });
-    return { id: accountId, name, source };
+    const accountId = await createAccount({
+      userId: requireUserId(),
+      entityId: resolvedEntityId,
+      input: {
+        name,
+        currency: String(formData.get("currency") || "USD").trim(),
+        purpose,
+        institutionId: institutionId as Id<"entityInstitutions">,
+      },
+    });
+    return { id: accountId, name, purpose };
   }, [createAccount, requireUserId, resolvedEntityId]);
 
   const createInstitutionAction = useCallback(async (formData: FormData): Promise<{ id: string; name: string }> => {

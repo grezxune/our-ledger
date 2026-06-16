@@ -12,7 +12,9 @@ describe("entity nav", () => {
     const html = renderToStaticMarkup(<EntityNav entityId="entity_1" role="owner" />);
 
     expect(html).toContain("Budget");
-    expect(html).toContain("Snapshots");
+    expect(html).toContain("Accounts");
+    expect(html).toContain("Monthly Report");
+    expect(html).toContain("href=\"/entity/entity_1/report\"");
     expect(html).toContain("Transactions");
     expect(html).toContain("Members");
     expect(html).toContain("aria-label=\"Open entity section menu\"");

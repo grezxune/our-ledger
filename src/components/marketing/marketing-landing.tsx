@@ -10,9 +10,9 @@ const proofPoints = [
 
 const featureGrid = [
   {
-    title: "Shared Operational Ledger",
+    title: "Shared Budget Planning",
     summary:
-      "One-off and recurring entries in a single source of truth with explicit ownership and history.",
+      "Recurring income and expenses stay organized by entity with explicit ownership and history.",
   },
   {
     title: "Team-Ready Access Control",
@@ -20,22 +20,22 @@ const featureGrid = [
       "Entity-scoped invites and server-validated permissions keep sensitive actions tightly controlled.",
   },
   {
-    title: "Document Intelligence",
+    title: "Manual Account Purposes",
     summary:
-      "Upload receipts, contracts, and statements to keep evidence anchored to the exact transaction context.",
+      "User-defined accounts can be marked for income, expense funding, credit cards, payoff reserves, or other tracking.",
   },
   {
-    title: "Automated Bank Workflows",
+    title: "Monthly Movement Reports",
     summary:
-      "Plaid-powered ingestion and rule-driven categorization reduce manual reconciliation overhead.",
+      "Manual monthly reports turn expected expenses and real balances into clear movement recommendations.",
   },
 ];
 
 const operatingFlow = [
   "Create a household or business entity with clear ownership",
   "Invite collaborators with explicit roles",
-  "Track one-off and recurring income/expenses",
-  "Attach supporting documents and keep a complete audit trail",
+  "Plan recurring income and expenses by cadence",
+  "Generate a monthly report for recommended funds movement",
 ];
 
 /**
@@ -64,7 +64,7 @@ export function MarketingLanding() {
               </Button>
             </div>
           </div>
-          <Card className="reveal-up reveal-delay-1" title="Operating Snapshot">
+          <Card className="reveal-up reveal-delay-1" title="Monthly Movement Report">
             <ul className="space-y-3 text-sm">
               {proofPoints.map((item) => (
                 <li key={item.label} className="rounded-xl border border-line bg-surface px-3 py-2">

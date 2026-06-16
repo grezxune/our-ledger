@@ -7,7 +7,7 @@ export type TransactionType = "income" | "expense";
 export type TransactionStatus = "pending" | "posted" | "voided";
 export type BudgetPeriod = "weekly" | "monthly" | "yearly";
 export type BudgetStatus = "draft" | "active" | "archived";
-export type AccountSource = "manual" | "plaid";
+export type AccountPurpose = "income" | "expense_funding" | "credit_card" | "payoff_reserve" | "other";
 
 export interface AppUser {
   id: string;
@@ -67,7 +67,6 @@ export interface RecurrenceRule {
 export interface LedgerTransaction {
   id: string;
   entityId: string;
-  source: "manual" | "plaid";
   kind: TransactionKind;
   type: TransactionType;
   status: TransactionStatus;
@@ -109,7 +108,7 @@ export interface BudgetRecurringExpense {
   paidFromAccount?: {
     id: string;
     name: string;
-    source: AccountSource;
+    purpose: AccountPurpose;
   };
   createdAt: string;
   updatedAt: string;
@@ -174,6 +173,7 @@ export interface BudgetCreditCardReconciliation {
 export interface EntityBudgetSummary {
   projectedIncomeCents: number;
   projectedExpenseCents: number;
+  expectedMonthlyFundingNeedCents: number;
   expectedRemainingCents: number;
 }
 
@@ -211,6 +211,51 @@ export interface BudgetMonthlySnapshot {
   reconciledCardCount: number;
   totalReconciliationGapCents: number;
   totalAccountBalanceCents: number;
+  expectedMonthlyFundingNeedCents: number;
+  creditCardPayoffNeedCents: number;
+  incomeAccountBalanceCents: number;
+  totalMovementNeededCents: number;
+  suggestedTransfers: SuggestedTransfer[];
+}
+
+export type StatementSource = "pdf" | "csv" | "text" | "image";
+export type StatementStatus = "processing" | "complete" | "failed";
+export type StatementDirection = "debit" | "credit";
+
+export interface StatementImportSummary {
+  id: string;
+  entityId: string;
+  budgetId?: string;
+  month: string;
+  fileName: string;
+  source: StatementSource;
+  status: StatementStatus;
+  model: string;
+  accountName?: string;
+  summary?: string;
+  totalSpendCents: number;
+  totalIncomeCents: number;
+  transactionCount: number;
+  ledgerImportedAt?: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StatementTransaction {
+  id: string;
+  date: string;
+  description: string;
+  merchant?: string;
+  category: string;
+  direction: StatementDirection;
+  amountCents: number;
+}
+
+export interface StatementInsightsData {
+  import: StatementImportSummary;
+  transactions: StatementTransaction[];
+  plannedByCategory: Array<{ category: string; plannedMonthlyCents: number }>;
 }
 
 export interface EntityAccount {
@@ -218,12 +263,17 @@ export interface EntityAccount {
   entityId: string;
   name: string;
   currency: string;
-  source: AccountSource;
+  purpose: AccountPurpose;
   institutionId?: string;
   institutionName?: string;
-  plaidAccountId?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SuggestedTransfer {
+  purpose: Exclude<AccountPurpose, "income" | "credit_card" | "other">;
+  label: string;
+  amountCents: number;
 }
 
 export interface EntityDocument {

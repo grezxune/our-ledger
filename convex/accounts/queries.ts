@@ -7,10 +7,9 @@ function mapAccount(account: {
   entityId: string;
   name: string;
   currency: string;
-  source: "manual" | "plaid";
+  purpose?: "income" | "expense_funding" | "credit_card" | "payoff_reserve" | "other";
   institutionId?: string;
   institutionName?: string;
-  plaidAccountId?: string;
   createdAt: string;
   updatedAt: string;
 }) {
@@ -19,17 +18,16 @@ function mapAccount(account: {
     entityId: account.entityId,
     name: account.name,
     currency: account.currency,
-    source: account.source,
+    purpose: account.purpose || "other",
     institutionId: account.institutionId,
     institutionName: account.institutionName,
-    plaidAccountId: account.plaidAccountId,
     createdAt: account.createdAt,
     updatedAt: account.updatedAt,
   };
 }
 
 /**
- * Lists linked accounts for an authorized entity member.
+ * Lists user-defined accounts for an authorized entity member.
  */
 export const listByEntity = authenticatedQuery({
   args: {

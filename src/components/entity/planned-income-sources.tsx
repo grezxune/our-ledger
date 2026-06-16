@@ -5,7 +5,7 @@ import { CirclePlus, Pencil, Save, Trash2, X } from "lucide-react";
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
 import { Button } from "@/components/ui/button";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
-import { InputField, SelectField, TextareaField } from "@/components/ui/field";
+import { CurrencyInputField, InputField, SelectField, TextareaField } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { formatIncomeCurrency, toAmountInputValue, toCadenceLabel } from "@/components/entity/planned-income-source-format";
 import { BUDGET_PERIOD_OPTIONS } from "@/lib/domain/options";
@@ -65,14 +65,13 @@ export function PlannedIncomeSources({
       <form action={addIncomeSourceAction} className="mt-3 grid gap-2 md:hidden">
         <InputField autoComplete="off" label="Source name" name="name" placeholder="Source name" required />
         <div className="grid gap-2 sm:grid-cols-2">
-          <InputField
+          <CurrencyInputField
             label="Amount"
             min="0.01"
             name="amount"
             placeholder="0.00"
             required
             step="0.01"
-            type="number"
           />
           <SelectField defaultValue="monthly" label="Cadence" name="cadence" options={[...BUDGET_PERIOD_OPTIONS]} />
         </div>
@@ -187,7 +186,7 @@ export function PlannedIncomeSources({
                 />
               </td>
               <td className="px-1 py-1.5">
-                <InputField
+                <CurrencyInputField
                   className={inlineInputClass}
                   cornerStyle="none"
                   form="add-income-source-form"
@@ -198,7 +197,6 @@ export function PlannedIncomeSources({
                   placeholder="0.00"
                   required
                   step="0.01"
-                  type="number"
                 />
               </td>
               <td className="px-1 py-1.5">
@@ -253,14 +251,13 @@ export function PlannedIncomeSources({
           <form action={handleUpdateIncomeSource} className="grid gap-3" key={`edit-${editingIncomeSource.id}`}>
             <div className="grid gap-3 sm:grid-cols-2">
               <InputField defaultValue={editingIncomeSource.name} label="Source Name" name="name" required />
-              <InputField
+              <CurrencyInputField
                 defaultValue={toAmountInputValue(editingIncomeSource.amountCents)}
                 label="Amount"
                 min="0.01"
                 name="amount"
                 required
                 step="0.01"
-                type="number"
               />
               <SelectField
                 defaultValue={editingIncomeSource.cadence}

@@ -30,7 +30,7 @@ function formatCurrency(amountCents: number, currency: string): string {
 }
 
 /**
- * Month-focused budget snapshot with plan-vs-actual totals and reconciliation tools.
+ * Month-focused report with expected funding needs and reconciliation tools.
  */
 export function MonthlyBudgetSnapshot({
   month,
@@ -49,9 +49,9 @@ export function MonthlyBudgetSnapshot({
 }: MonthlyBudgetSnapshotProps) {
   if (!snapshot) {
     return (
-      <Card title="Monthly Budget Snapshot">
+      <Card title="Monthly Report">
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-end">
-          <p className="text-sm text-foreground/75">Loading month snapshot details...</p>
+          <p className="text-sm text-foreground/75">Loading monthly report details...</p>
           <InputField
             label="Month"
             name="snapshotMonth"
@@ -65,11 +65,11 @@ export function MonthlyBudgetSnapshot({
   }
 
   return (
-    <Card title="Monthly Budget Snapshot">
+    <Card title="Monthly Report">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-end">
         <div>
           <p className="text-sm text-foreground/75">
-            {formatMonthLabel(month)} snapshot across expected budget totals and actual posted transactions.
+            {formatMonthLabel(month)} report for expected funding needs, actual account balances, and recommended transfers.
           </p>
         </div>
         <InputField
@@ -87,38 +87,52 @@ export function MonthlyBudgetSnapshot({
           <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.expectedIncomeCents, currency)}</p>
         </div>
         <div className="rounded-xl border border-line bg-surface p-3">
-          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Expected Expenses</p>
-          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.expectedExpenseCents, currency)}</p>
+          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Expected Monthly Needed Funds</p>
+          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.expectedMonthlyFundingNeedCents, currency)}</p>
         </div>
         <div className="rounded-xl border border-line bg-surface p-3">
-          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Expected Remaining</p>
+          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Expected Monthly Remaining</p>
           <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.expectedRemainingCents, currency)}</p>
         </div>
         <div className="rounded-xl border border-line bg-surface p-3">
-          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Actual Income</p>
-          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.actualIncomeCents, currency)}</p>
+          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Income Account Balance</p>
+          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.incomeAccountBalanceCents, currency)}</p>
         </div>
         <div className="rounded-xl border border-line bg-surface p-3">
-          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Actual Expenses</p>
-          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.actualExpenseCents, currency)}</p>
-          <p className="mt-1 text-xs text-foreground/70">
-            Includes one-off expenses: {formatCurrency(snapshot.oneOffExpenseCents, currency)}
-          </p>
+          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Credit Card Payoff Need</p>
+          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.creditCardPayoffNeedCents, currency)}</p>
         </div>
         <div className="rounded-xl border border-line bg-surface p-3">
-          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Actual Remaining</p>
-          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.actualRemainingCents, currency)}</p>
+          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Total Movement Needed</p>
+          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.totalMovementNeededCents, currency)}</p>
         </div>
       </div>
 
       <div className="mt-3 grid gap-2 text-xs text-foreground/75 md:grid-cols-2">
-        <p>Income variance: {formatCurrency(snapshot.incomeVarianceCents, currency)}</p>
-        <p>Expense variance: {formatCurrency(snapshot.expenseVarianceCents, currency)}</p>
-        <p>Remaining variance: {formatCurrency(snapshot.remainingVarianceCents, currency)}</p>
-        <p>
-          Total reconciliation gap: {formatCurrency(snapshot.totalReconciliationGapCents, currency)} ({snapshot.reconciledCardCount} account(s))
-        </p>
+        <p>Expected income context: {formatCurrency(snapshot.expectedIncomeCents, currency)}</p>
+        <p>Recorded one-off income: {formatCurrency(snapshot.unplannedIncomeCents, currency)}</p>
+        <p>Recorded one-off expenses: {formatCurrency(snapshot.oneOffExpenseCents, currency)}</p>
+        <p>Reconciled credit cards: {snapshot.reconciledCardCount}</p>
         <p>Total account balance: {formatCurrency(snapshot.totalAccountBalanceCents, currency)}</p>
+      </div>
+
+      <div className="mt-4 rounded-xl border border-line bg-surface/60 p-4">
+        <h4 className="font-serif text-lg">Recommended Movement</h4>
+        <p className="mt-1 text-sm text-foreground/75">
+          Move {formatCurrency(snapshot.totalMovementNeededCents, currency)} from income into the destination buckets below.
+        </p>
+        {snapshot.suggestedTransfers.length > 0 ? (
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {snapshot.suggestedTransfers.map((transfer) => (
+              <li className="rounded-xl border border-line/70 px-3 py-2" key={transfer.purpose}>
+                <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">{transfer.label}</p>
+                <p className="mt-1 font-semibold">{formatCurrency(transfer.amountCents, currency)}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-foreground/70">No movement needed from the current report inputs.</p>
+        )}
       </div>
 
       <div className="mt-4 grid gap-4">

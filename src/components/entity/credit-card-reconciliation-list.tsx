@@ -5,7 +5,7 @@ import { Save, Trash2 } from "lucide-react";
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
 import { Button } from "@/components/ui/button";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
-import { InputField, SelectField } from "@/components/ui/field";
+import { CurrencyInputField, InputField, SelectField } from "@/components/ui/field";
 import type { BudgetCreditCardReconciliation, EntityAccount } from "@/lib/domain/types";
 
 interface CreditCardReconciliationListProps {
@@ -37,10 +37,12 @@ export function CreditCardReconciliationList({
   );
   const accountOptions = useMemo(
     () =>
-      accounts.map((account) => ({
-        label: `${account.name} (${account.source === "plaid" ? "Plaid" : "Manual"})`,
-        value: account.id,
-      })),
+      accounts
+        .filter((account) => account.purpose === "credit_card")
+        .map((account) => ({
+          label: account.name,
+          value: account.id,
+        })),
     [accounts],
   );
 
@@ -49,7 +51,7 @@ export function CreditCardReconciliationList({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h4 className="font-serif text-lg">Credit Card Reconciliation</h4>
-          <p className="text-xs text-foreground/70">Save one reconciliation entry per account for {month}.</p>
+          <p className="text-xs text-foreground/70">Enter each card balance and the amount already reserved for payoff for {month}.</p>
         </div>
         <p className="text-xs text-foreground/70">Entries: {reconciliations.length}</p>
       </div>
@@ -66,13 +68,13 @@ export function CreditCardReconciliationList({
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{item.accountName}</p>
                   <p className="text-xs text-foreground/75">
-                    Statement {formatCurrency(item.statementBalanceCents, currency)} / Ledger{" "}
+                    Card balance {formatCurrency(item.statementBalanceCents, currency)} / Reserved payoff{" "}
                     {formatCurrency(item.ledgerBalanceCents, currency)}
                   </p>
                   <p
                     className={`text-xs ${item.reconciliationGapCents === 0 ? "text-foreground/75" : item.reconciliationGapCents > 0 ? "text-amber-600 dark:text-amber-300" : "text-emerald-700 dark:text-emerald-300"}`}
                   >
-                    Gap (statement - ledger): {formatCurrency(item.reconciliationGapCents, currency)}
+                    Payoff movement needed: {formatCurrency(Math.max(item.reconciliationGapCents, 0), currency)}
                   </p>
                   {item.notes ? <p className="mt-1 text-xs text-foreground/70">{item.notes}</p> : null}
                 </div>
@@ -103,23 +105,21 @@ export function CreditCardReconciliationList({
       >
         <input name="month" type="hidden" value={month} />
         <SelectField label="Account" name="accountId" options={accountOptions} required />
-        <InputField
-          label="Statement balance"
+        <CurrencyInputField
+          label="Card balance"
           min="0"
           name="statementBalance"
           placeholder="0.00"
           required
           step="0.01"
-          type="number"
         />
-        <InputField
-          label="Ledger balance"
+        <CurrencyInputField
+          label="Reserved payoff"
           min="0"
           name="ledgerBalance"
           placeholder="0.00"
           required
           step="0.01"
-          type="number"
         />
         <InputField autoComplete="off" label="Notes" name="notes" placeholder="Optional" />
         <div className="flex items-end lg:justify-end">
@@ -135,7 +135,7 @@ export function CreditCardReconciliationList({
       </form>
 
       {accountOptions.length === 0 ? (
-        <p className="mt-2 text-xs text-foreground/70">Create an account before saving reconciliation entries.</p>
+        <p className="mt-2 text-xs text-foreground/70">Create a credit card account before saving reconciliation entries.</p>
       ) : null}
 
       <ConfirmationModal

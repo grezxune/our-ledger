@@ -5,7 +5,7 @@ import { Pencil, Save, Trash2, X } from "lucide-react";
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
 import { Button } from "@/components/ui/button";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
-import { CheckboxField, InputField, SelectField, TextareaField } from "@/components/ui/field";
+import { CheckboxField, CurrencyInputField, InputField, SelectField, TextareaField } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { formatIncomeCurrency, toAmountInputValue, toCadenceLabel } from "@/components/entity/planned-income-source-format";
 import { BUDGET_PERIOD_OPTIONS } from "@/lib/domain/options";
@@ -45,7 +45,7 @@ export function RecurringExpenseList({
   const accountOptions = useMemo(
     () =>
       accounts.map((account) => ({
-        label: `${account.name} (${account.source === "plaid" ? "Plaid" : "Manual"})`,
+        label: account.name,
         value: account.id,
       })),
     [accounts],
@@ -220,14 +220,13 @@ export function RecurringExpenseList({
           >
             <div className="grid gap-3 sm:grid-cols-2">
               <InputField defaultValue={editingRecurringExpense.name} label="Expense Name" name="name" required />
-              <InputField
+              <CurrencyInputField
                 defaultValue={toAmountInputValue(editingRecurringExpense.amountCents)}
                 label="Amount"
                 min="0.01"
                 name="amount"
                 required
                 step="0.01"
-                type="number"
               />
               <SelectField
                 defaultValue={editingRecurringExpense.categoryId || resolvedCategoryOptions[0]?.value || ""}

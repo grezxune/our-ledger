@@ -23,7 +23,7 @@ function formatCurrency(amountCents: number, currency: string): string {
 }
 
 /**
- * Live entity overview with reactive budget/transaction/document snapshots.
+ * Live entity overview with reactive budget, transaction, and document summaries.
  */
 export function EntityOverviewLive({ session, entityId }: EntityOverviewLiveProps) {
   const { entity, isLoading, membership, userId } = useEntityAccess(entityId);
@@ -66,30 +66,30 @@ export function EntityOverviewLive({ session, entityId }: EntityOverviewLiveProp
   return (
     <EntityShell entity={entity} membership={membership} session={session}>
       <div className="grid gap-5 xl:grid-cols-3">
-        <Card title="Meeting Snapshot" className="xl:col-span-1">
+        <Card title="Monthly Report" className="xl:col-span-1">
           {activeBudget ? (
             <>
               <p className="text-sm text-foreground/75">
                 {activeBudget.name} · {activeBudget.period}
               </p>
-              <p className="mt-3 text-sm">Expected Remaining</p>
+              <p className="mt-3 text-sm">Expected Monthly Remaining</p>
               <p className="text-2xl font-semibold">
                 {formatCurrency(activeBudget.summary.expectedRemainingCents, entity.currency)}
               </p>
-              <Button asChild ariaLabel="Open snapshots section" className="mt-3 rounded-lg px-3 py-1" variant="secondary">
-                <Link href={`/entity/${entityId}/snapshot`}>
+              <Button asChild ariaLabel="Open monthly report section" className="mt-3 rounded-lg px-3 py-1" variant="secondary">
+                <Link href={`/entity/${entityId}/report`}>
                   <Wallet aria-hidden className="size-4" />
-                  Open Snapshots
+                  Open Monthly Report
                 </Link>
               </Button>
             </>
           ) : (
             <>
               <p className="text-sm text-foreground/70">No budget created yet.</p>
-              <Button asChild ariaLabel="Open snapshots section" className="mt-3 rounded-lg px-3 py-1" variant="secondary">
-                <Link href={`/entity/${entityId}/snapshot`}>
+              <Button asChild ariaLabel="Open monthly report section" className="mt-3 rounded-lg px-3 py-1" variant="secondary">
+                <Link href={`/entity/${entityId}/report`}>
                   <Wallet aria-hidden className="size-4" />
-                  Open Snapshots
+                  Open Monthly Report
                 </Link>
               </Button>
             </>

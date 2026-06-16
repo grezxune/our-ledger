@@ -1,6 +1,6 @@
 "use client";
 
-import { CirclePlus, Wallet } from "lucide-react";
+import { Wallet } from "lucide-react";
 import { MonthlyBudgetSnapshot } from "@/components/entity/monthly-budget-snapshot";
 import { PlannedIncomeSources } from "@/components/entity/planned-income-sources";
 import { RecurringExpenseList } from "@/components/entity/recurring-expense-list";
@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { InputField, SelectField } from "@/components/ui/field";
 import { BUDGET_PERIOD_OPTIONS } from "@/lib/domain/options";
-import type { BudgetMonthlySnapshot, EntityAccount, EntityBudget } from "@/lib/domain/types";
+import { groupExpectedExpenseByAccount } from "@/lib/budget/expected-by-account";
+import type { AccountPurpose, BudgetMonthlySnapshot, EntityAccount, EntityBudget } from "@/lib/domain/types";
 
 interface NamedEntityOption {
   id: string;
@@ -19,7 +20,7 @@ interface NamedEntityOption {
 interface AccountOption {
   id: string;
   name: string;
-  source: "manual" | "plaid";
+  purpose: AccountPurpose;
 }
 
 interface EntityBudgetLiveViewProps {
@@ -136,16 +137,16 @@ export function EntityBudgetLiveView({
             <p className="mt-2 text-lg font-semibold">{formatCurrency(activeBudget.summary.projectedIncomeCents, currency)}</p>
           </div>
           <div className="rounded-xl border border-line bg-surface p-4">
-            <p className="text-xs uppercase tracking-[0.1em] text-foreground/70">Projected Expenses</p>
-            <p className="mt-2 text-lg font-semibold">{formatCurrency(activeBudget.summary.projectedExpenseCents, currency)}</p>
+            <p className="text-xs uppercase tracking-[0.1em] text-foreground/70">Expected Monthly Needed Funds</p>
+            <p className="mt-2 text-lg font-semibold">{formatCurrency(activeBudget.summary.expectedMonthlyFundingNeedCents, currency)}</p>
           </div>
           <div className="rounded-xl border border-line bg-surface p-4">
-            <p className="text-xs uppercase tracking-[0.1em] text-foreground/70">Expected Remaining</p>
+            <p className="text-xs uppercase tracking-[0.1em] text-foreground/70">Expected Monthly Remaining</p>
             <p className="mt-2 text-lg font-semibold">{formatCurrency(activeBudget.summary.expectedRemainingCents, currency)}</p>
           </div>
         </div>
         <p className="mt-3 text-sm text-foreground/75">
-          Expected remaining money reflects all planned income and recurring expenses for the selected {activeBudget.period} budget period.
+          Needed funds normalize planned recurring expenses into the selected {activeBudget.period} cadence; income remains visible for planning context.
         </p>
         <PlannedIncomeSources
           addIncomeSourceAction={addIncomeSourceAction}
@@ -155,6 +156,30 @@ export function EntityBudgetLiveView({
           updateIncomeSourceAction={updateIncomeSourceAction}
         />
       </Card>
+
+      {activeBudget.recurringExpenses.length > 0 ? (
+        <Card title="Expected Monthly Expense by Account">
+          <p className="text-sm text-foreground/75">
+            Lump-sum expected spend per paid-from account, normalized to a monthly cadence.
+          </p>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {groupExpectedExpenseByAccount(activeBudget.recurringExpenses).map((account) => (
+              <li
+                className="flex items-center justify-between rounded-xl border border-line/70 px-3 py-2"
+                key={account.accountId ?? "unassigned"}
+              >
+                <span className="min-w-0 truncate">
+                  <span className="font-medium">{account.accountName}</span>
+                  <span className="ml-2 text-xs text-foreground/60">
+                    {account.itemCount} {account.itemCount === 1 ? "expense" : "expenses"}
+                  </span>
+                </span>
+                <span className="font-semibold">{formatCurrency(account.monthlyCents, currency)}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
 
       <MonthlyBudgetSnapshot
         accounts={accounts}
@@ -194,19 +219,6 @@ export function EntityBudgetLiveView({
           />
         </Card>
       </div>
-
-      <Card title="Create Another Budget">
-        <form action={createBudgetAction} className="grid gap-3 sm:grid-cols-3">
-          <InputField defaultValue="Scenario Budget" label="Budget Name" name="name" required />
-          <SelectField defaultValue="monthly" label="Budget Period" name="period" options={[...BUDGET_PERIOD_OPTIONS]} />
-          <InputField label="Effective Date" name="effectiveDate" required type="date" />
-          <div className="sm:col-span-3">
-            <Button ariaLabel="Create additional budget" startIcon={<CirclePlus className="size-4" />} type="submit" variant="secondary">
-              Create Additional Budget
-            </Button>
-          </div>
-        </form>
-      </Card>
     </>
   );
 }

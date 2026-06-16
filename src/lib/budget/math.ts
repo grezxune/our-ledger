@@ -43,6 +43,7 @@ export function calculateBudgetSummary(input: {
   return {
     projectedIncomeCents,
     projectedExpenseCents,
+    expectedMonthlyFundingNeedCents: normalizeBudgetAmountCents(projectedExpenseCents, input.period, "monthly"),
     expectedRemainingCents: projectedIncomeCents - projectedExpenseCents,
   };
 }

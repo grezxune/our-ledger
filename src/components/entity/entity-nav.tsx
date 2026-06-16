@@ -6,9 +6,11 @@ import type { ComponentType } from "react";
 import {
   CalendarRange,
   LayoutDashboard,
+  Landmark,
   Menu,
   ReceiptText,
   Settings,
+  Sparkles,
   Users,
   Wallet,
   X,
@@ -53,9 +55,11 @@ export function EntityNav({ entityId, role }: EntityNavProps) {
   const links = useMemo<NavLinkItem[]>(() => {
     const base: NavLinkItem[] = [
       { href: `/entity/${entityId}`, label: "Overview", icon: LayoutDashboard, match: "exact" },
-      { href: `/entity/${entityId}/snapshot`, label: "Snapshots", icon: CalendarRange, match: "prefix" },
+      { href: `/entity/${entityId}/report`, label: "Monthly Report", icon: CalendarRange, match: "prefix" },
       { href: `/entity/${entityId}/budget`, label: "Budget", icon: Wallet, match: "prefix" },
+      { href: `/entity/${entityId}/accounts`, label: "Accounts", icon: Landmark, match: "prefix" },
       { href: `/entity/${entityId}/transactions`, label: "Transactions", icon: ReceiptText, match: "prefix" },
+      { href: `/entity/${entityId}/statements`, label: "Statements", icon: Sparkles, match: "prefix" },
       { href: `/entity/${entityId}/members`, label: "Members", icon: Users, match: "prefix" },
       { href: `/entity/${entityId}/manage`, label: "Manage", icon: Settings, match: "prefix" },
     ];

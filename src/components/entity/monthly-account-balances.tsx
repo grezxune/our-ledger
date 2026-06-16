@@ -5,7 +5,7 @@ import { Save, Trash2 } from "lucide-react";
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
 import { Button } from "@/components/ui/button";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
-import { InputField, SelectField } from "@/components/ui/field";
+import { CurrencyInputField, InputField, SelectField } from "@/components/ui/field";
 import type { BudgetMonthlyAccountBalance, EntityAccount } from "@/lib/domain/types";
 
 interface MonthlyAccountBalancesProps {
@@ -22,7 +22,7 @@ function formatCurrency(amountCents: number, currency: string): string {
 }
 
 /**
- * Monthly account balance capture for finance meeting snapshots.
+ * Monthly account balance capture for finance meeting reports.
  */
 export function MonthlyAccountBalances({
   month,
@@ -36,7 +36,7 @@ export function MonthlyAccountBalances({
   const accountOptions = useMemo(
     () =>
       accounts.map((account) => ({
-        label: `${account.name} (${account.source === "plaid" ? "Plaid" : "Manual"})`,
+        label: account.name,
         value: account.id,
       })),
     [accounts],
@@ -97,13 +97,12 @@ export function MonthlyAccountBalances({
       >
         <input name="month" type="hidden" value={month} />
         <SelectField label="Account" name="accountId" options={accountOptions} required />
-        <InputField
+        <CurrencyInputField
           label="Balance"
           name="balance"
           placeholder="0.00"
           required
           step="0.01"
-          type="number"
         />
         <InputField autoComplete="off" label="Notes" name="notes" placeholder="Optional" />
         <div className="flex items-end lg:justify-end">

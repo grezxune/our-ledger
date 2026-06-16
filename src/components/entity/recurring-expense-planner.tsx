@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CirclePlus, Save, X } from "lucide-react";
 import { AddAccountModal } from "@/components/entity/add-account-modal";
 import { Button } from "@/components/ui/button";
-import { CheckboxField, InputField, SelectField } from "@/components/ui/field";
+import { CheckboxField, CurrencyInputField, InputField, SelectField } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { BUDGET_PERIOD_OPTIONS } from "@/lib/domain/options";
 import {
@@ -14,7 +14,7 @@ import {
   buildNamedEntityOptions,
   hasRealSelection,
 } from "@/lib/domain/expense-form";
-import type { EntityAccount } from "@/lib/domain/types";
+import type { AccountPurpose, EntityAccount } from "@/lib/domain/types";
 
 interface NamedEntityOption {
   id: string;
@@ -24,7 +24,7 @@ interface NamedEntityOption {
 interface AccountOption {
   id: string;
   name: string;
-  source: "manual" | "plaid";
+  purpose: AccountPurpose;
 }
 
 interface RecurringExpensePlannerProps {
@@ -52,7 +52,7 @@ export function RecurringExpensePlanner({
   createExpenseCategoryAction,
 }: RecurringExpensePlannerProps) {
   const [managedAccounts, setManagedAccounts] = useState<AccountOption[]>(
-    accounts.map((account) => ({ id: account.id, name: account.name, source: account.source })),
+    accounts.map((account) => ({ id: account.id, name: account.name, purpose: account.purpose })),
   );
   const [managedInstitutions, setManagedInstitutions] = useState<NamedEntityOption[]>(institutions);
   const [managedCategories, setManagedCategories] = useState<NamedEntityOption[]>(expenseCategories);
@@ -65,7 +65,7 @@ export function RecurringExpensePlanner({
   const [categoryError, setCategoryError] = useState<string | null>(null);
 
   useEffect(() => {
-    setManagedAccounts(accounts.map((account) => ({ id: account.id, name: account.name, source: account.source })));
+    setManagedAccounts(accounts.map((account) => ({ id: account.id, name: account.name, purpose: account.purpose })));
   }, [accounts]);
 
   useEffect(() => {
@@ -141,7 +141,7 @@ export function RecurringExpensePlanner({
         ? [{ label: "Add account to continue", value: ADD_ACCOUNT_OPTION }]
         : [
             ...managedAccounts.map((account) => ({
-              label: `${account.name} (${account.source === "plaid" ? "Plaid" : "Manual"})`,
+              label: account.name,
               value: account.id,
             })),
             { label: "Add Account", value: ADD_ACCOUNT_OPTION },
@@ -206,14 +206,13 @@ export function RecurringExpensePlanner({
             required
             value={selectedAccountId}
           />
-          <InputField
+          <CurrencyInputField
             label="Expense amount"
             min="0.01"
             name="amount"
             placeholder="0.00"
             required
             step="0.01"
-            type="number"
           />
         </div>
         <CheckboxField label="Auto Pay" name="autoPay" />
@@ -291,7 +290,7 @@ export function RecurringExpensePlanner({
                 />
               </td>
               <td className="w-[12%] px-1 py-1.5">
-                <InputField
+                <CurrencyInputField
                   className={inlineInputClass}
                   cornerStyle="none"
                   form="add-recurring-expense-form"
@@ -302,7 +301,6 @@ export function RecurringExpensePlanner({
                   placeholder="0.00"
                   required
                   step="0.01"
-                  type="number"
                 />
               </td>
               <td className="w-[12%] px-1 py-1.5">

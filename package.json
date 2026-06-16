@@ -8,7 +8,7 @@
     "start": "next start -p 4100",
     "lint": "eslint",
     "test": "bun test",
-    "convex:dev": "bunx convex dev",
+    "convex:dev": "sh -c 'bunx convex env set NEXTAUTH_URL \"${NEXTAUTH_URL:-http://localhost:4100}\" >/dev/null && bunx convex dev'",
     "convex:deploy": "CONVEX_DEPLOYMENT=prod:adorable-rat-305 bunx convex deploy -y"
   },
   "dependencies": {

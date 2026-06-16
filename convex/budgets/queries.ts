@@ -93,7 +93,7 @@ async function loadBudgetDetails(
           ? {
               id: account._id,
               name: account.name,
-              source: account.source,
+              purpose: account.purpose || "other",
             }
           : undefined,
       };
@@ -299,6 +299,28 @@ export const getMonthlySnapshot = authenticatedQuery({
       (sum, item) => sum + item.reconciliationGapCents,
       0,
     );
+    const expectedMonthlyFundingNeedCents = expectedExpenseCents;
+    const creditCardPayoffNeedCents = mappedReconciliations.reduce(
+      (sum, item) => sum + Math.max(item.reconciliationGapCents, 0),
+      0,
+    );
+    const incomeAccountBalanceCents = mappedAccountBalances.reduce((sum, item) => {
+      const account = accountMap.get(item.accountId);
+      return account?.purpose === "income" ? sum + item.balanceCents : sum;
+    }, 0);
+    const totalMovementNeededCents = expectedMonthlyFundingNeedCents + creditCardPayoffNeedCents;
+    const suggestedTransfers = [
+      {
+        purpose: "expense_funding" as const,
+        label: "Expense funding accounts",
+        amountCents: expectedMonthlyFundingNeedCents,
+      },
+      {
+        purpose: "payoff_reserve" as const,
+        label: "Payoff reserve accounts",
+        amountCents: creditCardPayoffNeedCents,
+      },
+    ].filter((item) => item.amountCents > 0);
 
     return {
       month,
@@ -320,6 +342,11 @@ export const getMonthlySnapshot = authenticatedQuery({
       reconciledCardCount: mappedReconciliations.length,
       totalReconciliationGapCents,
       totalAccountBalanceCents,
+      expectedMonthlyFundingNeedCents,
+      creditCardPayoffNeedCents,
+      incomeAccountBalanceCents,
+      totalMovementNeededCents,
+      suggestedTransfers,
     };
   },
 });

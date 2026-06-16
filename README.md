@@ -27,7 +27,8 @@ A shared-entity finance platform where users collaborate on household and busine
 - Create and manage `household` and `business` entities.
 - Invite collaborators as `owner` or `user`.
 - Track one-off and recurring income/expenses per entity.
-- Connect Plaid to import account activity and power automation.
+- Define expected expenses/income and generate monthly funds-movement reports.
+- Manage typed accounts for income, expense funding, credit cards, and payoff reserves.
 - Upload entity-scoped documents (receipts, invoices, contracts) tied to ledger workflows.
 - Provide a `super_admin` dashboard to configure AWS S3 buckets and CloudFront distribution settings for file storage and delivery.
 
@@ -66,6 +67,12 @@ SUPER_ADMIN_EMAILS=admin@example.com
 AWS_ACCESS_KEY_ID=
 AWS_SECRET_ACCESS_KEY=
 AWS_SESSION_TOKEN=
+
+# AI statement analysis via OpenRouter. Required to enable the Statements section.
+OPENROUTER_API_KEY=
+# Optional OpenRouter model slug (defaults to anthropic/claude-sonnet-4.5).
+# Any multimodal model from https://openrouter.ai/models works.
+OPENROUTER_MODEL=
 ```
 
 ## Implemented Routes
@@ -74,7 +81,11 @@ AWS_SESSION_TOKEN=
 - `/entity/create`: create household/business entities.
 - `/entity/[id]`: entity detail view.
 - `/entity/[id]/update`: owner-only entity profile updates.
-- `/entity/[id]/manage`: invites, transactions, and document uploads.
+- `/entity/[id]/budget`: expected income and recurring expense planning.
+- `/entity/[id]/report`: monthly funds-movement report.
+- `/entity/[id]/accounts`: typed account management for monthly reports.
+- `/entity/[id]/statements`: AI statement upload, transaction classification, and overspending insights.
+- `/entity/[id]/manage`: operational shortcuts and document uploads.
 - `/admin/storage`: super admin S3/CloudFront configuration dashboard.
 
 ## Scripts

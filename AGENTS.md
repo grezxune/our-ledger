@@ -17,8 +17,9 @@
 ## Financial Capabilities
 - Support one-off income/expense entries.
 - Support recurring income/expense schedules.
-- Support manual transaction entry plus Plaid-imported transactions.
-- Support automation rules based on recurring patterns and category logic.
+- Support manual transaction entry.
+- Support monthly reports that compare expected expenses with actual balances and recommend funds movement.
+- Account purposes in v1: `income`, `expense_funding`, `credit_card`, `payoff_reserve`, `other`.
 
 ## UX Baseline
 - Follow `UxStyle.md` for color, typography, motion, and accessibility.

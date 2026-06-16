@@ -1,14 +1,41 @@
 # Changelog
 
+## [0.3.0] - 2026-06-16
+
+- Added an AI `Statements` section: upload a credit card or bank statement (PDF, CSV, image, or text) and have an OpenRouter model extract and categorize every transaction.
+- Added per-category overspending insights that compare statement spend against the entity's planned monthly recurring expenses, plus an AI summary, top merchants, and a full transaction list.
+- Added optional one-click import of classified statement transactions into the ledger (idempotent per statement) so monthly report actuals reflect real spend.
+- Added `statementImports` and `statementTransactions` Convex tables with entity-scoped, audited create/remove/import-to-ledger mutations and authorized queries.
+- Added the `/entity/[id]/statements` route, entity navigation entry, and a server API route (`/api/entity/[id]/statements/analyze`) that mints a Convex actor token and calls OpenRouter with JSON-schema structured outputs; AI features degrade gracefully when `OPENROUTER_API_KEY` is unset.
+- Used OpenRouter (OpenAI-compatible, no extra SDK dependency); model slug configurable via `OPENROUTER_MODEL` (defaults to `anthropic/claude-sonnet-4.5`). Added unit coverage for the overspending insight aggregation.
+
+## [0.2.67] - 2026-03-09
+
+- Refocused account and monthly report workflows around manual budgeting, typed account purposes, and recommended funds movement.
+- Removed user-facing bank-automation/payment product scope from docs, PRDs, marketing, account forms, account types, and validation.
+- Added a dedicated entity `Accounts` tab and route for creating, editing, and removing purpose-tagged entity accounts.
+- Added guarded Convex account update/remove mutations with audit events and prevention for deleting accounts still referenced by budget records.
+- Added an internal legacy cleanup mutation to preserve old account and transaction records as manual-only data before deploying the narrowed schema.
+
+## [0.2.66] - 2026-03-09
+
+- Added a shared `CurrencyInputField` that auto-formats typed money values with `$` prefixes, comma grouping, and two-decimal normalization on blur.
+- Switched transaction, budget, one-off monthly entry, balance, and reconciliation amount inputs to the shared currency formatter.
+- Hardened budget and transaction submit handlers to parse formatted currency strings and added unit/integration coverage for the new formatter.
+
+## [0.2.65] - 2026-03-05
+
+- Fixed `bun run convex:dev` by auto-seeding the Convex deployment `NEXTAUTH_URL` env var from local shell/.env context (with localhost fallback) before starting the dev watcher.
+
 ## [0.2.64] - 2026-03-05
 
-- Added month-level budget snapshots with plan-vs-actual totals (expected income/expenses/remaining vs posted transaction actuals) directly in the budget workspace.
-- Added month-scoped unplanned one-off income support with account attribution, including create/remove flows and snapshot inclusion in actual monthly income.
+- Added month-level budget reports with plan-vs-actual totals (expected income/expenses/remaining vs posted transaction actuals) directly in the budget workspace.
+- Added month-scoped unplanned one-off income support with account attribution, including create/remove flows and report inclusion in actual monthly income.
 - Added month-scoped credit card reconciliation support with per-account statement/ledger balance entries, reconciliation gap metrics, and remove flows.
-- Added month-scoped one-off expense capture by account and monthly account balance capture (with upsert/remove flows) so financial-meeting snapshots can include real account state.
-- Added a dedicated first-class entity snapshots route (`/entity/[id]/snapshot`) and entity navigation entry for cadence-based finance meetings.
-- Added new Convex schema tables + budget query/mutation coverage for monthly snapshots, unplanned income, and credit card reconciliations with audit events.
-- Added unit/integration coverage for new monthly helpers and the monthly budget snapshot UI.
+- Added month-scoped one-off expense capture by account and monthly account balance capture (with upsert/remove flows) so financial-meeting reports can include real account state.
+- Added a dedicated first-class entity monthly report route (`/entity/[id]/report`) and entity navigation entry for cadence-based finance meetings.
+- Added new Convex schema tables + budget query/mutation coverage for monthly reports, unplanned income, and credit card reconciliations with audit events.
+- Added unit/integration coverage for new monthly helpers and the monthly report UI.
 
 ## [0.2.63] - 2026-03-05
 
@@ -346,7 +373,7 @@
 
 ## [0.2.9] - 2026-02-19
 
-- Added entity account support (`manual` and `plaid` sources) for budget paid-from attribution.
+- Added entity account support for budget paid-from attribution.
 - Updated recurring planned expenses to require a selected paid-from account and persist `accountId` on budget expense records.
 - Added an in-page modal account creation flow on the budget screen, including CTA-only select behavior when no accounts exist.
 - Added recurring expense planner integration coverage for the no-account CTA state.
@@ -361,7 +388,7 @@
 
 ## [0.2.7] - 2026-02-19
 
-- Added `prds/entity-budget-builder.md` defining requirements for a dedicated entity budget planning section (multi-source income + recurring planned expenses, separate from transactions/Plaid).
+- Added `prds/entity-budget-builder.md` defining requirements for a dedicated entity budget planning section (multi-source income + recurring planned expenses, separate from transaction automation).
 - Updated `prds/README.md` index with the new budget builder PRD.
 
 ## [0.2.6] - 2026-02-19
@@ -403,7 +430,7 @@
 ## [0.2.1] - 2026-02-19
 
 - Redesigned signed-out home route into a full marketing landing page with high-clarity product messaging, feature sections, and security callouts.
-- Refined marketing copy to avoid exposing internal implementation details while keeping Plaid positioning in customer-facing messaging.
+- Refined marketing copy to avoid exposing internal implementation details while keeping monthly finance positioning in customer-facing messaging.
 - Updated app shell navigation to show only relevant actions by auth state:
   - Signed-out: `Home`, `Sign In`
   - Signed-in: `Dashboard`, `Create Entity`, `Sign Out` (+ `Admin Storage` for `super_admin`)
@@ -444,7 +471,7 @@
 - Updated project documentation to an entity-based model supporting both `household` and `business` workspaces.
 - Documented role-based collaboration with invite flows (`owner`, `user`, invite-as-owner support).
 - Expanded requirements for one-off and recurring income/expense ledger entries.
-- Added Plaid API integration requirements for account linking, import, and automation flows.
+- Added manual monthly planning requirements for account-based finance workflows.
 - Renamed PRD to `prds/shared-entity-finance-core.md` and updated PRD index references.
 
 ## [0.1.0] - 2026-02-19

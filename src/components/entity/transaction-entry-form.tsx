@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { BadgePlus, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { InputField, SelectField, TextareaField } from "@/components/ui/field";
+import { CurrencyInputField, InputField, SelectField, TextareaField } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import {
   ADD_EXPENSE_CATEGORY_OPTION,
@@ -112,7 +112,7 @@ export function TransactionEntryForm({
     <>
       <form action={createTransactionAction} className="grid gap-3">
         <div className="grid gap-3 sm:grid-cols-2">
-          <InputField label="Amount" min="0.01" name="amount" required step="0.01" type="number" />
+          <CurrencyInputField label="Amount" min="0.01" name="amount" required step="0.01" />
           <InputField label="Date" name="date" required type="date" />
           <SelectField
             label="Expense Category"

@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { FormEvent } from "react";
 import { useMemo, useState } from "react";
 import { useQuery } from "convex/react";
-import { FileUp, LayoutDashboard, ReceiptText, Users, Wallet } from "lucide-react";
+import { FileUp, Landmark, LayoutDashboard, ReceiptText, Users, Wallet } from "lucide-react";
 import type { Session } from "next-auth";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -108,6 +108,12 @@ export function EntityManageLive({ session, entityId }: EntityManageLiveProps) {
                 Transactions
               </Link>
             </Button>
+            <Button asChild ariaLabel="Open accounts section" className="rounded-lg px-3 py-2" variant="secondary">
+              <Link href={`/entity/${entityId}/accounts`}>
+                <Landmark aria-hidden className="size-4" />
+                Accounts
+              </Link>
+            </Button>
             <Button asChild ariaLabel="Open members section" className="rounded-lg px-3 py-2" variant="secondary">
               <Link href={`/entity/${entityId}/members`}>
                 <Users aria-hidden className="size-4" />
@@ -122,7 +128,7 @@ export function EntityManageLive({ session, entityId }: EntityManageLiveProps) {
             </Button>
           </div>
           <p className="mt-3 text-sm text-foreground/75">
-            Use section-specific pages for budget planning, transaction entry, and member invitations.
+            Use section-specific pages for account management, budget planning, transaction entry, and member invitations.
           </p>
         </Card>
 

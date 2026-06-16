@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { CheckboxField } from "@/components/ui/checkbox-field";
+import { CurrencyInputField } from "@/components/ui/currency-input-field";
 import { SelectField } from "@/components/ui/select-field";
 
 type CornerStyle = "default" | "none";
@@ -62,3 +63,4 @@ export function TextareaField({
 
 export { SelectField };
 export { CheckboxField };
+export { CurrencyInputField };

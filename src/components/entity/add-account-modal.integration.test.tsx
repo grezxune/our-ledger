@@ -6,7 +6,7 @@ describe("add account modal", () => {
   it("keeps institution add option in select without rendering inline add button", () => {
     const html = renderToStaticMarkup(
       <AddAccountModal
-        createAccountAction={async () => ({ id: "acct_1", name: "Checking", source: "manual" })}
+        createAccountAction={async () => ({ id: "acct_1", name: "Checking", purpose: "expense_funding" })}
         createInstitutionAction={async () => ({ id: "inst_2", name: "Credit Union" })}
         entityCurrency="USD"
         institutions={[{ id: "inst_1", name: "Bank" }]}

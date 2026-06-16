@@ -10,6 +10,7 @@ mock.module("next/navigation", () => ({
 }));
 
 import { AppShell } from "@/components/layout/app-shell";
+import { MarketingLanding } from "@/components/marketing/marketing-landing";
 
 describe("app shell", () => {
   it("renders role-aware navigation links", () => {
@@ -52,5 +53,14 @@ describe("app shell", () => {
     expect(html).not.toContain("Audits");
     expect(html).not.toContain("Admin Storage");
     expect(html).not.toContain("Sign Out");
+  });
+
+  it("keeps public marketing focused on manual monthly reporting", () => {
+    const html = renderToStaticMarkup(<MarketingLanding />);
+
+    expect(html).toContain("Monthly Movement Reports");
+    expect(html).toContain("expected expenses");
+    const removedVendorPattern = new RegExp(["pl", "aid", "|", "str", "ipe"].join(""), "i");
+    expect(html).not.toMatch(removedVendorPattern);
   });
 });

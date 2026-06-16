@@ -5,9 +5,9 @@ status: draft
 owner: Tommy
 log:
   - 2026-02-19: Initial requirements documented for entity-level budget planning (income sources + recurring expenses).
-  - 2026-02-19: Defined v1 scope as planning-only (separate from transactions and Plaid actuals).
+  - 2026-02-19: Defined v1 scope as planning-only (separate from transaction automation).
   - 2026-02-19: Expanded requirements for expected remaining money, weekly/monthly/yearly periods, and entity section navigation (budget/transactions/members) with mobile-first behavior.
-  - 2026-02-19: Added paid-from account requirements for recurring expenses, including in-context account creation and plaid/manual account sources.
+  - 2026-02-19: Added paid-from account requirements for recurring expenses, including in-context account creation.
   - 2026-02-26: Clarified inline expense-category creation behavior to treat duplicate-name submissions as idempotent instead of surfacing uncaught runtime errors.
   - 2026-02-26: Updated inline create behavior for category/institution/account modals to avoid full-page refresh and preserve in-progress form inputs.
   - 2026-02-26: Standardized modal positioning to always open centered across mobile and desktop breakpoints.
@@ -30,12 +30,14 @@ log:
   - 2026-03-04: Aligned with app-wide architecture guardrails that prohibit reintroducing route-level server-action mutation handlers.
   - 2026-03-04: Added recurring planned expense `autoPay` toggle support so users can mark expenses that are automatically pulled each cycle.
   - 2026-03-04: Updated modal behavior so successful budget edit/delete confirmations close active modals immediately.
-  - 2026-03-05: Expanded scope with month-level plan-vs-actual snapshots, account-level credit card reconciliation, and one-off unplanned income entries.
-  - 2026-03-05: Promoted snapshots to a first-class entity section with dedicated navigation/route and added month-level account balances plus one-off expense capture by account.
+  - 2026-03-05: Expanded scope with month-level plan-vs-actual reports, account-level credit card reconciliation, and one-off unplanned income entries.
+  - 2026-03-05: Promoted monthly reports to a first-class entity section with dedicated navigation/route and added month-level account balances plus one-off expense capture by account.
+  - 2026-03-09: Standardized all budget money-entry fields to auto-format as USD with `$` prefixes and comma grouping while preserving clean numeric parsing on submit.
+  - 2026-03-09: Refocused the module on expected monthly needed funds, typed account purposes, and monthly funds-movement reports.
 ---
 
 ## Problem
-Our Ledger currently supports transaction capture and Plaid-imported actuals, but users cannot build a forward-looking budget for an entity. Users need a planning workspace where they can define expected income and recurring expense commitments before or independent of real transactions.
+Our Ledger needs a planning workspace where users can define expected income and recurring expense commitments, then convert those expectations into a monthly funds-movement report.
 
 Without a budgeting module, users cannot:
 - Model expected weekly/monthly/yearly cash flow clearly.
@@ -56,10 +58,13 @@ Primary goals:
 - Support recurring planned expenses that are not required to be ledger transactions.
 - Support budget periods `weekly`, `monthly` (default), and `yearly`.
 - Show expected money left after all planned income and expenses are applied for the selected period.
-- Add monthly snapshot analytics comparing expected vs actual income/expense/remaining totals.
+- Add monthly reports comparing expected monthly funding needs with captured account balances.
 - Support account-level credit card balance reconciliation per month.
 - Support one-off unplanned income entries that can be added for a specific month.
+- Support typed account purposes (`income`, `expense_funding`, `credit_card`, `payoff_reserve`, `other`) that drive monthly report recommendations.
+- Recommend how much money needs to move from income into expense funding and credit card payoff reserves.
 - Preserve clear separation between planned budget items and actual transaction data.
+- Make money entry faster and less error-prone by auto-formatting typed dollar amounts with currency affordances.
 
 KPIs (first 90 days after release):
 - 50%+ of active entities create at least one budget.
@@ -82,7 +87,7 @@ Core journeys:
 4. Add recurring expenses
    - User adds recurring expense items with names, amounts, and cadence.
 5. Review totals
-   - User sees projected income, projected recurring expenses, and expected remaining money for the selected period.
+   - User sees projected income, expected monthly needed funds, and expected remaining money for the selected period.
 6. Update assumptions
    - User edits/removes items without creating any ledger transactions.
 
@@ -142,17 +147,22 @@ Core journeys:
 - Display values in entity currency.
 - Provide period-aware normalization for line items when item cadence differs from budget period.
 
-### Monthly Snapshot (Plan vs Actual)
-- Budget workspace must include a month selector (`YYYY-MM`) and month-level snapshot section.
-- Entity navigation must expose snapshots as a first-class route (`/entity/[id]/snapshot`) optimized for recurring financial meetings.
-- Snapshot must calculate:
+### Monthly Report (Funds Movement)
+- Budget workspace must include a month selector (`YYYY-MM`) and month-level report section.
+- Entity navigation must expose the monthly report as a first-class route optimized for recurring financial meetings.
+- Monthly report must calculate:
   - expected monthly income (normalized planned income)
   - expected monthly recurring expenses (normalized recurring planned expenses)
+  - expected monthly needed funds from normalized planned expenses
   - expected monthly remaining (`expected income - expected expenses`)
   - actual monthly income/expenses/remaining from posted transactions plus month-scoped one-off adjustments
   - monthly variance values (`actual - expected`) for income, expenses, and remaining.
-- Snapshot must update reactively after relevant budget/transaction/monthly-adjustment changes.
-- Snapshot must not mutate ledger transactions.
+- income account balance from captured account balances where account purpose is `income`
+- credit card payoff need from credit card reconciliation entries
+- total movement needed from income
+- suggested destination totals grouped by account purpose (`expense_funding`, `payoff_reserve`)
+- Monthly report must update reactively after relevant budget/transaction/monthly-adjustment changes.
+- Monthly report must not mutate ledger transactions.
 
 ### Unplanned One-Off Income (Monthly)
 - Users can add and remove month-scoped one-off income sources from budget workspace.
@@ -184,35 +194,33 @@ Core journeys:
 - Optional field:
   - `notes`
 - Saving a balance for an existing (`budgetId`, `month`, `accountId`) tuple updates existing record (idempotent upsert).
-- Snapshot should show total account balance across captured accounts for the selected month.
+- Monthly report should show total account balance across captured accounts for the selected month.
 
 ### Credit Card Reconciliation (Monthly)
 - Users can save and remove monthly reconciliation entries per account.
-- Reconciliation entry requires:
+- Reconciliation entry requires a `credit_card` account and:
   - `month` (`YYYY-MM`)
   - `accountId`
-  - `statementBalanceCents`
-  - `ledgerBalanceCents`
+  - `statementBalanceCents` (card balance)
+  - `ledgerBalanceCents` (reserved payoff balance)
 - Optional field:
   - `notes`
 - Saving reconciliation for an existing (`budgetId`, `month`, `accountId`) tuple updates existing record (idempotent upsert behavior).
-- Snapshot should surface per-account reconciliation gap (`statement - ledger`) and total monthly gap.
+- Monthly report should surface per-account payoff movement needed (`max(card balance - reserved payoff balance, 0)`) and total monthly payoff need.
 
-### Sophisticated Budgeting Tooling (Execution Bar)
+### Monthly Funding Tooling (Execution Bar)
 - Budgeting UX must feel production-grade for both `household` and `business` entities.
 - Include high-signal budget diagnostics:
   - top expense concentration
   - coverage ratio (`income / recurring expenses`)
   - surplus health state (`healthy`, `tight`, `deficit`) based on configurable thresholds
-- Provide scenario-safe workflows:
-  - duplicate budget into a draft scenario
-  - compare scenario summary deltas before activation
+- Keep one active working budget per entity for v1.
+- Provide clear monthly report movement recommendations before adding broader forecasting tooling.
 - Keep budget planning independent from transaction posting while enabling future plan-vs-actual analytics.
 
-### Separation from Transactions/Plaid (Non-Negotiable)
+### Separation from Transaction Automation (Non-Negotiable)
 - Budget items are planning records only.
 - Creating/updating/removing budget items must NOT create, modify, or delete ledger transactions.
-- Plaid imports must NOT automatically write to budget items in v1.
 - Any future “plan vs actual” comparison is read-only joining logic, not shared storage objects.
 
 ### Permissions & Authorization
@@ -224,6 +232,7 @@ Core journeys:
 ### UX Requirements
 - Budget builder UI must follow `UxStyle.md` and support light/dark mode.
 - Use shared form primitives where applicable (`InputField`, `SelectField`, `TextareaField`).
+- All money-entry fields in budget and monthly report workflows must auto-format typed values as dollars (leading `$`, comma grouping, decimal preservation while typing, and two-decimal normalization on blur).
 - Mobile-first, flex-based layout with no horizontal overflow on any viewport size.
 - Planned income and recurring planned expense lists should use compact table-style row density rather than padded card-per-row list items.
 - Recurring planned expense tables should include explicit category and paid-from account columns.
@@ -254,7 +263,7 @@ Core journeys:
 - Performance:
   - budget overview load <2.0s median on broadband.
   - item create/edit/delete roundtrip <500ms p50 for standard payloads.
-  - monthly snapshot query (plan vs actual + reconciliation aggregates) <700ms p50 for standard entities.
+- monthly report query (plan vs actual + reconciliation aggregates) <700ms p50 for standard entities.
 - Accessibility:
   - keyboard-accessible forms and controls.
   - WCAG 2.2 AA contrast and semantics.
@@ -276,7 +285,7 @@ Core journeys:
   - Injection of malformed month keys to read unintended date ranges.
   - Sensitive financial metadata leakage through logs/audit payloads.
 - Required controls:
-  - Enforce membership checks for all monthly snapshot, unplanned income, and reconciliation reads/writes.
+  - Enforce membership checks for all monthly report, unplanned income, and reconciliation reads/writes.
   - Validate month key shape (`YYYY-MM`) and numeric inputs server-side.
   - Enforce account ownership (`account.entityId === budget.entityId`) before reconciliation writes.
   - Audit all create/update/delete operations for unplanned income and reconciliation objects.
@@ -285,12 +294,12 @@ Core journeys:
 ## Performance Strategy & Budgets
 - Query design:
   - Use entity and budget scoped indexes for monthly reads (`by_budgetId_month`, `by_entityId_date`).
-  - Prevent unbounded scans by always filtering snapshot queries with month start/end ranges.
+  - Prevent unbounded scans by always filtering monthly report queries with month start/end ranges.
 - Render strategy:
-  - Keep monthly snapshot in reactive query path with client-side month switching.
+  - Keep monthly report in reactive query path with client-side month switching.
   - Avoid full route reloads for month changes and line-item mutations.
 - Budgets:
-  - Monthly snapshot render target <2.0s median including initial budget page load.
+  - Monthly report render target <2.0s median including initial budget page load.
   - Month switch interaction target <400ms p50 query-to-render under normal network conditions.
   - Mutation feedback target <500ms p50 with optimistic/non-blocking UI.
 
@@ -358,20 +367,25 @@ Core journeys:
   - `ledgerBalanceCents: v.number()`
   - `notes: v.optional(v.string())`
   - Indexes: `by_budgetId_month`, `by_entityId_month`, `by_budgetId_month_accountId`
+- `entityAccounts`
+  - `entityId: v.id("entities")`
+  - `name: v.string()`
+  - `currency: v.string()`
+  - `purpose: v.optional(v.union(v.literal("income"), v.literal("expense_funding"), v.literal("credit_card"), v.literal("payoff_reserve"), v.literal("other")))`
+  - `institutionId: v.optional(v.id("entityInstitutions"))`
+  - Indexes: `by_entityId`, `by_entityId_purpose`
 
 ### Integration Boundaries
 - Auth.js: identity/session.
 - Convex: budgets and budget items storage.
-- Plaid: unchanged in v1 budget builder (no write coupling).
 - Ledger transactions: unchanged in v1 budget builder (no write coupling).
 
 ## Open Questions
 - Should `user` role have edit rights on budgets, or view-only with `owner` edit rights?
-- Should v1 allow more than one active budget per entity for scenario planning?
 - Should `user` role edit permissions differ by entity type (`household` vs `business`)?
 - Should category taxonomy be shared with transaction categories at launch?
 - Should budget items support planned start/end dates for seasonal/temporary costs in v1?
-- Should budget diagnostics thresholds be globally configured or entity-customized?
+- Should budget diagnostics thresholds be globally configured or entity-customized after monthly reports stabilize?
 
 ## Risks & Mitigations
 - Risk: users confuse budget items with actual transactions.
@@ -388,6 +402,8 @@ Core journeys:
 - Median count of planned items per budget.
 - Budget revisit/edit frequency.
 - Ratio of entities with at least one active budget.
+- Ratio of active budgets with completed monthly reports.
+- Ratio of monthly reports with recommended movement values.
 - Error rate for budget create/update mutations.
 
 ## Rollout Plan
@@ -401,7 +417,7 @@ Core journeys:
    - Roll out to all entities.
    - Add docs/onboarding guidance.
 4. Phase 4: Post-launch enhancements
-   - Expanded scenario comparisons and trend diagnostics.
+   - Expanded trend diagnostics after the monthly report workflow proves stable.
    - Optional templates by entity type.
 
 ## Next Steps

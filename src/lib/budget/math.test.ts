@@ -23,6 +23,22 @@ describe("budget math", () => {
 
     expect(summary.projectedIncomeCents).toBe(5166_67);
     expect(summary.projectedExpenseCents).toBe(1283_33);
+    expect(summary.expectedMonthlyFundingNeedCents).toBe(1283_33);
     expect(summary.expectedRemainingCents).toBe(3883_34);
+  });
+
+  it("calculates expected monthly needed funds from non-monthly recurring expenses", () => {
+    const summary = calculateBudgetSummary({
+      period: "yearly",
+      incomes: [],
+      expenses: [
+        { amountCents: 120_00, cadence: "monthly" },
+        { amountCents: 1040_00, cadence: "yearly" },
+        { amountCents: 25_00, cadence: "weekly" },
+      ],
+    });
+
+    expect(summary.projectedExpenseCents).toBe(3780_00);
+    expect(summary.expectedMonthlyFundingNeedCents).toBe(315_00);
   });
 });

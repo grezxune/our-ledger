@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MonthlyBudgetSnapshot } from "@/components/entity/monthly-budget-snapshot";
 
 describe("monthly budget snapshot", () => {
-  it("renders monthly expected-vs-actual totals and reconciliation details", () => {
+  it("renders monthly funding recommendations and reconciliation details", () => {
     const html = renderToStaticMarkup(
       <MonthlyBudgetSnapshot
         accounts={[
@@ -12,7 +12,16 @@ describe("monthly budget snapshot", () => {
             entityId: "entity_1",
             name: "Visa",
             currency: "USD",
-            source: "manual",
+            purpose: "credit_card",
+            createdAt: "2026-03-01T00:00:00.000Z",
+            updatedAt: "2026-03-01T00:00:00.000Z",
+          },
+          {
+            id: "account_2",
+            entityId: "entity_1",
+            name: "Income Checking",
+            currency: "USD",
+            purpose: "income",
             createdAt: "2026-03-01T00:00:00.000Z",
             updatedAt: "2026-03-01T00:00:00.000Z",
           },
@@ -98,21 +107,31 @@ describe("monthly budget snapshot", () => {
           reconciledCardCount: 1,
           totalReconciliationGapCents: 10000,
           totalAccountBalanceCents: 120000,
+          expectedMonthlyFundingNeedCents: 300000,
+          creditCardPayoffNeedCents: 10000,
+          incomeAccountBalanceCents: 120000,
+          totalMovementNeededCents: 310000,
+          suggestedTransfers: [
+            { purpose: "expense_funding", label: "Expense funding accounts", amountCents: 300000 },
+            { purpose: "payoff_reserve", label: "Payoff reserve accounts", amountCents: 10000 },
+          ],
         }}
         upsertCreditCardReconciliationAction={async () => {}}
         upsertMonthlyAccountBalanceAction={async () => {}}
       />,
     );
 
-    expect(html).toContain("Monthly Budget Snapshot");
+    expect(html).toContain("Monthly Report");
     expect(html).toContain("Expected Income");
-    expect(html).toContain("Actual Expenses");
+    expect(html).toContain("Expected Monthly Needed Funds");
+    expect(html).toContain("Recommended Movement");
+    expect(html).toContain("Payoff reserve accounts");
     expect(html).toContain("Account Balances");
     expect(html).toContain("Unplanned One-Off Income");
     expect(html).toContain("One-Off Expenses by Account");
     expect(html).toContain("Tax refund");
     expect(html).toContain("Car repair");
     expect(html).toContain("Credit Card Reconciliation");
-    expect(html).toContain("Gap (statement - ledger)");
+    expect(html).toContain("Payoff movement needed");
   });
 });
