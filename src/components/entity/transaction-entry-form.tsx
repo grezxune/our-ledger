@@ -1,10 +1,10 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { BadgePlus, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { InputField, SelectField, TextareaField } from "@/components/ui/field";
+import { CurrencyInputField, InputField, SelectField, TextareaField } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import {
   ADD_EXPENSE_CATEGORY_OPTION,
@@ -45,23 +45,28 @@ export function TransactionEntryForm({
   createTransactionAction,
   createExpenseCategoryAction,
 }: TransactionEntryFormProps) {
-  const [managedCategories, setManagedCategories] = useState(expenseCategories);
+  // Categories created inline are tracked locally and merged with the
+  // server-provided list, so managed state stays derived instead of synced
+  // through effects.
+  const [localCategories, setLocalCategories] = useState<NamedEntityOption[]>([]);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [categoryError, setCategoryError] = useState<string | null>(null);
-  const [selectedCategoryId, setSelectedCategoryId] = useState(
-    managedCategories[0]?.id || ADD_EXPENSE_CATEGORY_OPTION,
-  );
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
 
-  useEffect(() => {
-    setManagedCategories(expenseCategories);
-  }, [expenseCategories]);
-
-  useEffect(() => {
-    if (managedCategories.some((category) => category.id === selectedCategoryId)) {
-      return;
+  const managedCategories = useMemo(() => {
+    const merged = [...expenseCategories];
+    for (const category of localCategories) {
+      if (!merged.some((entry) => entry.id === category.id)) {
+        merged.push(category);
+      }
     }
-    setSelectedCategoryId(managedCategories[0]?.id || ADD_EXPENSE_CATEGORY_OPTION);
-  }, [managedCategories, selectedCategoryId]);
+    return merged;
+  }, [expenseCategories, localCategories]);
+
+  const effectiveCategoryId =
+    selectedCategoryId && managedCategories.some((category) => category.id === selectedCategoryId)
+      ? selectedCategoryId
+      : managedCategories[0]?.id || ADD_EXPENSE_CATEGORY_OPTION;
 
   function upsertCategory(collection: NamedEntityOption[], item: NamedEntityOption): NamedEntityOption[] {
     const existingIndex = collection.findIndex((entry) => entry.id === item.id);
@@ -82,7 +87,7 @@ export function TransactionEntryForm({
 
     try {
       const category = await createExpenseCategoryAction(formData);
-      setManagedCategories((current) => upsertCategory(current, category));
+      setLocalCategories((current) => upsertCategory(current, category));
       setSelectedCategoryId(category.id);
       setIsCategoryModalOpen(false);
       form.reset();
@@ -104,7 +109,7 @@ export function TransactionEntryForm({
   );
   const hasRealCategory = hasRealSelection(
     managedCategories.length,
-    selectedCategoryId,
+    effectiveCategoryId,
     ADD_EXPENSE_CATEGORY_OPTION,
   );
 
@@ -112,7 +117,7 @@ export function TransactionEntryForm({
     <>
       <form action={createTransactionAction} className="grid gap-3">
         <div className="grid gap-3 sm:grid-cols-2">
-          <InputField label="Amount" min="0.01" name="amount" required step="0.01" type="number" />
+          <CurrencyInputField label="Amount" min="0.01" name="amount" required step="0.01" />
           <InputField label="Date" name="date" required type="date" />
           <SelectField
             label="Expense Category"
@@ -124,7 +129,7 @@ export function TransactionEntryForm({
             }}
             options={categoryOptions}
             required
-            value={selectedCategoryId}
+            value={effectiveCategoryId}
           />
           <InputField label="Payee" name="payee" />
         </div>
@@ -158,7 +163,7 @@ export function TransactionEntryForm({
       >
         <form className="grid gap-3" onSubmit={handleCategorySubmit}>
           <InputField label="Category Name" name="name" required />
-          {categoryError ? <p className="text-sm text-red-500">{categoryError}</p> : null}
+          {categoryError ? <p className="text-sm text-critical">{categoryError}</p> : null}
           <div className="flex gap-2">
             <Button ariaLabel="Save expense category" startIcon={<Save className="size-4" />} type="submit">
               Save Category

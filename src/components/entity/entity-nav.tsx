@@ -6,9 +6,12 @@ import type { ComponentType } from "react";
 import {
   CalendarRange,
   LayoutDashboard,
+  Landmark,
   Menu,
   ReceiptText,
   Settings,
+  SlidersHorizontal,
+  Sparkles,
   Users,
   Wallet,
   X,
@@ -22,6 +25,8 @@ import { shouldCollapseEntityTabs } from "@/components/entity/entity-nav.utils";
 interface EntityNavProps {
   entityId: string;
   role: MembershipRole;
+  /** Entity display name kept visible in the mobile section menu. */
+  entityName?: string;
 }
 
 interface NavLinkItem {
@@ -44,7 +49,7 @@ function isActiveRoute(pathname: string, link: NavLinkItem): boolean {
 /**
  * Entity-scoped navigation with desktop tabs and mobile slide-over menu.
  */
-export function EntityNav({ entityId, role }: EntityNavProps) {
+export function EntityNav({ entityId, role, entityName }: EntityNavProps) {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDesktopTabsCollapsed, setIsDesktopTabsCollapsed] = useState(false);
@@ -53,11 +58,13 @@ export function EntityNav({ entityId, role }: EntityNavProps) {
   const links = useMemo<NavLinkItem[]>(() => {
     const base: NavLinkItem[] = [
       { href: `/entity/${entityId}`, label: "Overview", icon: LayoutDashboard, match: "exact" },
-      { href: `/entity/${entityId}/snapshot`, label: "Snapshots", icon: CalendarRange, match: "prefix" },
+      { href: `/entity/${entityId}/report`, label: "Monthly Report", icon: CalendarRange, match: "prefix" },
       { href: `/entity/${entityId}/budget`, label: "Budget", icon: Wallet, match: "prefix" },
+      { href: `/entity/${entityId}/accounts`, label: "Accounts", icon: Landmark, match: "prefix" },
       { href: `/entity/${entityId}/transactions`, label: "Transactions", icon: ReceiptText, match: "prefix" },
+      { href: `/entity/${entityId}/statements`, label: "Statements", icon: Sparkles, match: "prefix" },
       { href: `/entity/${entityId}/members`, label: "Members", icon: Users, match: "prefix" },
-      { href: `/entity/${entityId}/manage`, label: "Manage", icon: Settings, match: "prefix" },
+      { href: `/entity/${entityId}/manage`, label: "Manage", icon: SlidersHorizontal, match: "prefix" },
     ];
 
     if (role === "owner") {
@@ -156,8 +163,13 @@ export function EntityNav({ entityId, role }: EntityNavProps) {
             className="absolute right-0 top-0 flex h-full w-[84%] max-w-xs flex-col gap-3 border-l border-line bg-surface p-4 shadow-xl"
             id="entity-mobile-nav"
           >
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold tracking-[0.08em] text-foreground/80">Entity Sections</p>
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-foreground">{entityName || "Entity Sections"}</p>
+                {entityName ? (
+                  <p className="text-xs tracking-[0.08em] text-foreground/60 uppercase">Sections</p>
+                ) : null}
+              </div>
               <Tooltip content="Close section menu">
                 <Button
                   aria-label="Close entity section menu"

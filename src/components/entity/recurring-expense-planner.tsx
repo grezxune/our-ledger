@@ -1,45 +1,37 @@
 "use client";
 
-import type { FormEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
-import { CirclePlus, Save, X } from "lucide-react";
-import { AddAccountModal } from "@/components/entity/add-account-modal";
+import { CirclePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CheckboxField, InputField, SelectField } from "@/components/ui/field";
-import { Modal } from "@/components/ui/modal";
-import { BUDGET_PERIOD_OPTIONS } from "@/lib/domain/options";
+import { CheckboxField, CurrencyInputField, InputField, SelectField } from "@/components/ui/field";
+import { INLINE_INPUT_CLASS, INLINE_SELECT_CLASS } from "@/components/entity/planning-table";
 import {
-  ADD_ACCOUNT_OPTION,
-  ADD_EXPENSE_CATEGORY_OPTION,
-  buildNamedEntityOptions,
-  hasRealSelection,
-} from "@/lib/domain/expense-form";
+  RECURRING_EXPENSE_NAME_INPUT_ID,
+  RECURRING_EXPENSE_WIDTHS,
+} from "@/components/entity/recurring-expense-columns";
+import { RecurringExpensePlannerMobile } from "@/components/entity/recurring-expense-planner-mobile";
+import { RecurringExpensePlannerModals } from "@/components/entity/recurring-expense-planner-modals";
+import {
+  useExpensePlannerOptions,
+  type AccountOption,
+  type NamedOption,
+} from "@/components/entity/use-expense-planner-options";
+import { BUDGET_PERIOD_OPTIONS } from "@/lib/domain/options";
 import type { EntityAccount } from "@/lib/domain/types";
-
-interface NamedEntityOption {
-  id: string;
-  name: string;
-}
-
-interface AccountOption {
-  id: string;
-  name: string;
-  source: "manual" | "plaid";
-}
 
 interface RecurringExpensePlannerProps {
   accounts: EntityAccount[];
-  institutions: NamedEntityOption[];
-  expenseCategories: NamedEntityOption[];
+  institutions: NamedOption[];
+  expenseCategories: NamedOption[];
   entityCurrency: string;
   addRecurringExpenseAction: (formData: FormData) => Promise<void>;
   createAccountAction: (formData: FormData) => Promise<AccountOption>;
-  createInstitutionAction: (formData: FormData) => Promise<NamedEntityOption>;
-  createExpenseCategoryAction: (formData: FormData) => Promise<NamedEntityOption>;
+  createInstitutionAction: (formData: FormData) => Promise<NamedOption>;
+  createExpenseCategoryAction: (formData: FormData) => Promise<NamedOption>;
 }
 
 /**
- * Recurring expense form with managed paid-from account and category collections.
+ * Inline under-table entry row for the expected-expense sheet with add-option
+ * flows for paid-from accounts and expense categories.
  */
 export function RecurringExpensePlanner({
   accounts,
@@ -51,189 +43,16 @@ export function RecurringExpensePlanner({
   createInstitutionAction,
   createExpenseCategoryAction,
 }: RecurringExpensePlannerProps) {
-  const [managedAccounts, setManagedAccounts] = useState<AccountOption[]>(
-    accounts.map((account) => ({ id: account.id, name: account.name, source: account.source })),
-  );
-  const [managedInstitutions, setManagedInstitutions] = useState<NamedEntityOption[]>(institutions);
-  const [managedCategories, setManagedCategories] = useState<NamedEntityOption[]>(expenseCategories);
-  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
-  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
-  const [selectedAccountId, setSelectedAccountId] = useState(managedAccounts[0]?.id || "");
-  const [selectedCategoryId, setSelectedCategoryId] = useState(
-    managedCategories[0]?.id || ADD_EXPENSE_CATEGORY_OPTION,
-  );
-  const [categoryError, setCategoryError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setManagedAccounts(accounts.map((account) => ({ id: account.id, name: account.name, source: account.source })));
-  }, [accounts]);
-
-  useEffect(() => {
-    setManagedInstitutions(institutions);
-  }, [institutions]);
-
-  useEffect(() => {
-    setManagedCategories(expenseCategories);
-  }, [expenseCategories]);
-
-  useEffect(() => {
-    if (managedAccounts.some((account) => account.id === selectedAccountId)) {
-      return;
-    }
-
-    setSelectedAccountId(managedAccounts[0]?.id || ADD_ACCOUNT_OPTION);
-  }, [managedAccounts, selectedAccountId]);
-
-  useEffect(() => {
-    if (managedCategories.some((category) => category.id === selectedCategoryId)) {
-      return;
-    }
-
-    setSelectedCategoryId(managedCategories[0]?.id || ADD_EXPENSE_CATEGORY_OPTION);
-  }, [managedCategories, selectedCategoryId]);
-
-  function upsertNamedOption(
-    collection: NamedEntityOption[],
-    item: NamedEntityOption,
-  ): NamedEntityOption[] {
-    const existingIndex = collection.findIndex((entry) => entry.id === item.id);
-    if (existingIndex === -1) {
-      return [...collection, item];
-    }
-
-    const updated = [...collection];
-    updated[existingIndex] = item;
-    return updated;
-  }
-
-  function upsertAccount(collection: AccountOption[], item: AccountOption): AccountOption[] {
-    const existingIndex = collection.findIndex((entry) => entry.id === item.id);
-    if (existingIndex === -1) {
-      return [...collection, item];
-    }
-
-    const updated = [...collection];
-    updated[existingIndex] = item;
-    return updated;
-  }
-
-  async function handleCategorySubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setCategoryError(null);
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-
-    try {
-      const category = await createExpenseCategoryAction(formData);
-      setManagedCategories((current) => upsertNamedOption(current, category));
-      setSelectedCategoryId(category.id);
-      setIsCategoryModalOpen(false);
-      form.reset();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Unable to save category.";
-      setCategoryError(message);
-    }
-  }
-
-  const accountOptions = useMemo(
-    () =>
-      managedAccounts.length === 0
-        ? [{ label: "Add account to continue", value: ADD_ACCOUNT_OPTION }]
-        : [
-            ...managedAccounts.map((account) => ({
-              label: `${account.name} (${account.source === "plaid" ? "Plaid" : "Manual"})`,
-              value: account.id,
-            })),
-            { label: "Add Account", value: ADD_ACCOUNT_OPTION },
-          ],
-    [managedAccounts],
-  );
-  const categoryOptions = useMemo(
-    () =>
-      buildNamedEntityOptions(
-        managedCategories,
-        "Add category to continue",
-        ADD_EXPENSE_CATEGORY_OPTION,
-        "Add Category",
-      ),
-    [managedCategories],
-  );
-  const hasRealAccount = hasRealSelection(managedAccounts.length, selectedAccountId, ADD_ACCOUNT_OPTION);
-  const hasRealCategory = hasRealSelection(
-    managedCategories.length,
-    selectedCategoryId,
-    ADD_EXPENSE_CATEGORY_OPTION,
-  );
-  const inlineInputClass =
-    "h-8 border-0 border-b border-line/60 bg-transparent px-0 py-0 leading-5 ring-0 focus:border-b-accent focus:ring-0 focus-visible:ring-0";
-  const inlineSelectClass =
-    "flex h-8 items-center border-0 border-b border-line/60 bg-transparent px-0 py-0 pr-7 leading-5 ring-0 focus:border-b-accent focus:ring-0 focus-visible:ring-0";
+  const planner = useExpensePlannerOptions({
+    accounts,
+    institutions,
+    expenseCategories,
+    createExpenseCategoryAction,
+  });
 
   return (
     <>
-      <form action={addRecurringExpenseAction} className="mt-3 grid gap-2 md:hidden">
-        <InputField autoComplete="off" label="Expense name" name="name" placeholder="Expense name" required />
-        <div className="grid gap-2 sm:grid-cols-2">
-          <SelectField
-            label="Expense category"
-            name="categoryId"
-            onChange={(event) => {
-              const value = event.target.value;
-              setSelectedCategoryId(value);
-              if (value === ADD_EXPENSE_CATEGORY_OPTION) setIsCategoryModalOpen(true);
-            }}
-            options={categoryOptions}
-            required
-            value={selectedCategoryId}
-          />
-          <SelectField
-            defaultValue="monthly"
-            label="Cadence"
-            name="cadence"
-            options={[...BUDGET_PERIOD_OPTIONS]}
-          />
-        </div>
-        <div className="grid gap-2 sm:grid-cols-2">
-          <SelectField
-            label="Paid from account"
-            name="accountId"
-            onChange={(event) => {
-              const value = event.target.value;
-              setSelectedAccountId(value);
-              if (value === ADD_ACCOUNT_OPTION) setIsAccountModalOpen(true);
-            }}
-            options={accountOptions}
-            required
-            value={selectedAccountId}
-          />
-          <InputField
-            label="Expense amount"
-            min="0.01"
-            name="amount"
-            placeholder="0.00"
-            required
-            step="0.01"
-            type="number"
-          />
-        </div>
-        <CheckboxField label="Auto Pay" name="autoPay" />
-        <InputField label="Notes" name="notes" placeholder="Notes (optional)" />
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-foreground/75">
-            {managedAccounts.length === 0 ? "No accounts yet. Select Add Account in the account field to create one." : ""}
-            {!hasRealCategory ? " Select a category to enable save." : ""}
-            {!hasRealAccount ? " Select an account to enable save." : ""}
-          </p>
-          <Button
-            ariaLabel="Add recurring expense"
-            disabled={!hasRealAccount || !hasRealCategory}
-            startIcon={<CirclePlus className="size-4" />}
-            type="submit"
-          >
-            Add recurring expense
-          </Button>
-        </div>
-      </form>
+      <RecurringExpensePlannerMobile addRecurringExpenseAction={addRecurringExpenseAction} planner={planner} />
 
       <form action={addRecurringExpenseAction} className="hidden" id="add-recurring-expense-form" />
 
@@ -241,12 +60,13 @@ export function RecurringExpensePlanner({
         <table className="w-full table-fixed text-sm">
           <tbody>
             <tr className="border-t border-line/50 align-top">
-              <td className="w-[25%] px-1 py-1.5">
+              <td className={`${RECURRING_EXPENSE_WIDTHS.name} px-1 py-1.5`}>
                 <InputField
                   autoComplete="off"
-                  className={inlineInputClass}
+                  className={INLINE_INPUT_CLASS}
                   cornerStyle="none"
                   form="add-recurring-expense-form"
+                  id={RECURRING_EXPENSE_NAME_INPUT_ID}
                   label="Expense name"
                   labelHidden
                   name="name"
@@ -254,45 +74,37 @@ export function RecurringExpensePlanner({
                   required
                 />
               </td>
-              <td className="w-[20%] px-1 py-1.5">
+              <td className={`${RECURRING_EXPENSE_WIDTHS.category} px-1 py-1.5`}>
                 <SelectField
-                  className={inlineSelectClass}
+                  className={INLINE_SELECT_CLASS}
                   cornerStyle="none"
                   form="add-recurring-expense-form"
                   label="Expense category"
                   labelHidden
                   name="categoryId"
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    setSelectedCategoryId(value);
-                    if (value === ADD_EXPENSE_CATEGORY_OPTION) setIsCategoryModalOpen(true);
-                  }}
-                  options={categoryOptions}
+                  onChange={(event) => planner.onCategorySelectChange(event.target.value)}
+                  options={planner.categoryOptions}
                   required
-                  value={selectedCategoryId}
+                  value={planner.selectedCategoryId}
                 />
               </td>
-              <td className="w-[20%] px-1 py-1.5">
+              <td className={`${RECURRING_EXPENSE_WIDTHS.account} px-1 py-1.5`}>
                 <SelectField
-                  className={inlineSelectClass}
+                  className={INLINE_SELECT_CLASS}
                   cornerStyle="none"
                   form="add-recurring-expense-form"
                   label="Paid from account"
                   labelHidden
                   name="accountId"
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    setSelectedAccountId(value);
-                    if (value === ADD_ACCOUNT_OPTION) setIsAccountModalOpen(true);
-                  }}
-                  options={accountOptions}
+                  onChange={(event) => planner.onAccountSelectChange(event.target.value)}
+                  options={planner.accountOptions}
                   required
-                  value={selectedAccountId}
+                  value={planner.selectedAccountId}
                 />
               </td>
-              <td className="w-[12%] px-1 py-1.5">
-                <InputField
-                  className={inlineInputClass}
+              <td className={`${RECURRING_EXPENSE_WIDTHS.amount} px-1 py-1.5`}>
+                <CurrencyInputField
+                  className={INLINE_INPUT_CLASS}
                   cornerStyle="none"
                   form="add-recurring-expense-form"
                   label="Expense amount"
@@ -302,12 +114,11 @@ export function RecurringExpensePlanner({
                   placeholder="0.00"
                   required
                   step="0.01"
-                  type="number"
                 />
               </td>
-              <td className="w-[12%] px-1 py-1.5">
+              <td className={`${RECURRING_EXPENSE_WIDTHS.cadence} px-1 py-1.5`}>
                 <SelectField
-                  className={inlineSelectClass}
+                  className={INLINE_SELECT_CLASS}
                   cornerStyle="none"
                   defaultValue="monthly"
                   form="add-recurring-expense-form"
@@ -317,7 +128,8 @@ export function RecurringExpensePlanner({
                   options={[...BUDGET_PERIOD_OPTIONS]}
                 />
               </td>
-              <td className="w-[10%] px-1 py-1.5">
+              <td className={`${RECURRING_EXPENSE_WIDTHS.monthly} px-1 py-1.5`} />
+              <td className={`${RECURRING_EXPENSE_WIDTHS.autoPay} px-1 py-1.5`}>
                 <CheckboxField
                   className="h-8 text-xs text-foreground/85"
                   form="add-recurring-expense-form"
@@ -329,7 +141,7 @@ export function RecurringExpensePlanner({
                 <div className="flex justify-end">
                   <Button
                     ariaLabel="Add recurring expense"
-                    disabled={!hasRealAccount || !hasRealCategory}
+                    disabled={!planner.hasRealAccount || !planner.hasRealCategory}
                     form="add-recurring-expense-form"
                     iconOnly
                     startIcon={<CirclePlus className="size-4" />}
@@ -341,10 +153,10 @@ export function RecurringExpensePlanner({
               </td>
             </tr>
             <tr className="border-b border-line/50">
-              <td className="px-1 pb-1.5" colSpan={7}>
+              <td className="px-1 pb-1.5" colSpan={8}>
                 <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                   <InputField
-                    className={`${inlineInputClass} text-xs`}
+                    className={`${INLINE_INPUT_CLASS} text-xs`}
                     cornerStyle="none"
                     form="add-recurring-expense-form"
                     label="Expense notes"
@@ -352,11 +164,7 @@ export function RecurringExpensePlanner({
                     name="notes"
                     placeholder="Notes (optional)"
                   />
-                  <div className="text-right text-xs text-foreground/75">
-                    {managedAccounts.length === 0 ? "No accounts yet. Select Add Account in the account field to create one." : ""}
-                    {!hasRealCategory ? " Select a category to enable save." : ""}
-                    {!hasRealAccount ? " Select an account to enable save." : ""}
-                  </div>
+                  <div className="text-right text-xs text-foreground/75">{planner.helperText}</div>
                 </div>
               </td>
             </tr>
@@ -364,51 +172,11 @@ export function RecurringExpensePlanner({
         </table>
       </div>
 
-      <Modal
-        onClose={() => {
-          setCategoryError(null);
-          setIsCategoryModalOpen(false);
-        }}
-        open={isCategoryModalOpen}
-        title="Add Expense Category"
-      >
-        <form className="grid gap-3" onSubmit={handleCategorySubmit}>
-          <InputField label="Category Name" name="name" required />
-          {categoryError ? <p className="text-sm text-red-500">{categoryError}</p> : null}
-          <div className="flex gap-2">
-            <Button ariaLabel="Save expense category" startIcon={<Save className="size-4" />} type="submit">
-              Save Category
-            </Button>
-            <Button
-              ariaLabel="Cancel category creation"
-              onClick={() => {
-                setCategoryError(null);
-                setIsCategoryModalOpen(false);
-              }}
-              startIcon={<X className="size-4" />}
-              type="button"
-              variant="secondary"
-            >
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      <AddAccountModal
+      <RecurringExpensePlannerModals
         createAccountAction={createAccountAction}
         createInstitutionAction={createInstitutionAction}
         entityCurrency={entityCurrency}
-        institutions={managedInstitutions}
-        onAccountCreated={(account) => {
-          setManagedAccounts((current) => upsertAccount(current, account));
-          setSelectedAccountId(account.id);
-        }}
-        onClose={() => setIsAccountModalOpen(false)}
-        onInstitutionCreated={(institution) => {
-          setManagedInstitutions((current) => upsertNamedOption(current, institution));
-        }}
-        open={isAccountModalOpen}
+        planner={planner}
       />
     </>
   );

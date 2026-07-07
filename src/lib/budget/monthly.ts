@@ -17,6 +17,22 @@ export function isMonthKey(value: string): boolean {
 }
 
 /**
+ * Shifts a YYYY-MM month key by a number of months (negative for past months).
+ * Returns the input unchanged when it is not a valid month key.
+ */
+export function shiftMonthKey(monthKey: string, deltaMonths: number): string {
+  if (!isMonthKey(monthKey)) {
+    return monthKey;
+  }
+
+  const [year, month] = monthKey.split("-").map(Number);
+  const zeroBased = year * 12 + (month - 1) + deltaMonths;
+  const nextYear = Math.floor(zeroBased / 12);
+  const nextMonth = (((zeroBased % 12) + 12) % 12) + 1;
+  return `${nextYear}-${String(nextMonth).padStart(2, "0")}`;
+}
+
+/**
  * Formats YYYY-MM into a readable month label.
  */
 export function formatMonthLabel(monthKey: string): string {

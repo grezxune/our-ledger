@@ -26,7 +26,6 @@ const transactionInputValidator = v.object({
 function mapTransaction(transaction: {
   _id: string;
   entityId: string;
-  source: "manual" | "plaid";
   kind: "one_off" | "recurring";
   type: "income" | "expense";
   status: "pending" | "posted" | "voided";
@@ -43,7 +42,6 @@ function mapTransaction(transaction: {
   return {
     id: transaction._id,
     entityId: transaction.entityId,
-    source: transaction.source,
     kind: transaction.kind,
     type: transaction.type,
     status: transaction.status,
@@ -75,7 +73,6 @@ export const create = authenticatedMutation({
 
     const transactionId = await ctx.db.insert("transactions", {
       entityId: args.entityId,
-      source: "manual",
       ...args.input,
       createdByUserId: args.userId,
       createdByEmail: actor.email,

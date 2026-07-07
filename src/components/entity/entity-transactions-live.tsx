@@ -8,6 +8,7 @@ import type { Id } from "@convex/_generated/dataModel";
 import { TransactionEntryForm } from "@/components/entity/transaction-entry-form";
 import { Card } from "@/components/ui/card";
 import { useAuthUser } from "@/hooks/use-auth-user";
+import { parseCurrencyInput } from "@/lib/currency-input";
 import { ADD_EXPENSE_CATEGORY_OPTION } from "@/lib/domain/expense-form";
 import type { LedgerTransaction } from "@/lib/domain/types";
 import type { ToastKey } from "@/lib/navigation/toast";
@@ -89,7 +90,6 @@ export function EntityTransactionsLive({ entityId }: EntityTransactionsLiveProps
     const optimisticRecord = {
       id: `optimistic-tx-${typedArgs.input.date}-${typedArgs.input.amountCents}-${typedArgs.input.category}-${typedArgs.input.kind}`,
       entityId: typedArgs.entityId,
-      source: "manual" as const,
       kind: typedArgs.input.kind,
       type: typedArgs.input.type,
       status: typedArgs.input.status,
@@ -149,7 +149,7 @@ export function EntityTransactionsLive({ entityId }: EntityTransactionsLiveProps
 
       const kind = (formData.get("kind") as "one_off" | "recurring") || "one_off";
       const categoryId = String(formData.get("categoryId") || "").trim();
-      const amount = Number(formData.get("amount") || 0);
+      const amount = parseCurrencyInput(formData.get("amount"));
       if (!Number.isFinite(amount) || amount <= 0) throw new Error("Amount must be greater than zero.");
       if (!categoryId || categoryId === ADD_EXPENSE_CATEGORY_OPTION) throw new Error("Please select a valid expense category.");
 

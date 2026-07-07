@@ -1,6 +1,6 @@
 import "server-only";
 import { api } from "@convex/_generated/api";
-import type { EntityAccount } from "@/lib/domain/types";
+import type { AccountPurpose, EntityAccount } from "@/lib/domain/types";
 import { asId, createAuthenticatedConvexClient } from "@/lib/data/convex";
 import { ensureUser } from "@/lib/data/users";
 
@@ -10,7 +10,7 @@ async function requireUserId(userEmail: string) {
 }
 
 /**
- * Lists manual/plaid accounts linked to an entity.
+ * Lists user-defined accounts linked to an entity.
  */
 export async function listEntityAccounts(userEmail: string, entityId: string): Promise<EntityAccount[]> {
   const userId = await requireUserId(userEmail);
@@ -31,9 +31,8 @@ export async function createEntityAccount(
   input: {
     name: string;
     currency: string;
-    source: "manual" | "plaid";
+    purpose: AccountPurpose;
     institutionId: string;
-    plaidAccountId?: string;
   },
 ): Promise<string> {
   const userId = await requireUserId(userEmail);

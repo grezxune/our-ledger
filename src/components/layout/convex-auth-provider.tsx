@@ -13,14 +13,7 @@ interface ConvexTokenResponse {
   token?: string;
 }
 
-function requireConvexUrl(): string {
-  const url = process.env.NEXT_PUBLIC_CONVEX_URL;
-  if (!url) {
-    throw new Error("NEXT_PUBLIC_CONVEX_URL is required to initialize the Convex client.");
-  }
-
-  return url;
-}
+const CONVEX_URL = process.env.NEXT_PUBLIC_CONVEX_URL;
 
 function useNextAuthConvexAuth() {
   const { status } = useSession();
@@ -55,7 +48,18 @@ function useNextAuthConvexAuth() {
 }
 
 function ConvexAuthBridge({ children }: ConvexAuthProviderProps) {
-  const convex = useMemo(() => new ConvexReactClient(requireConvexUrl()), []);
+  // Construct the client only when the URL is present. A missing
+  // NEXT_PUBLIC_CONVEX_URL (e.g. a deploy env that hasn't been configured) must
+  // not crash static prerendering of pages that don't use Convex.
+  const convex = useMemo(() => (CONVEX_URL ? new ConvexReactClient(CONVEX_URL) : null), []);
+  if (!convex) {
+    if (process.env.NODE_ENV !== "production") {
+      console.warn(
+        "NEXT_PUBLIC_CONVEX_URL is not set; Convex-backed features are disabled until it is configured.",
+      );
+    }
+    return <>{children}</>;
+  }
   return (
     <ConvexProviderWithAuth client={convex} useAuth={useNextAuthConvexAuth}>
       {children}

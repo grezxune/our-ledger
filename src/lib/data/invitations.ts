@@ -65,6 +65,19 @@ export async function acceptInvitation(userEmail: string, invitationId: string):
 }
 
 /**
+ * Declines a pending invitation addressed to the current user.
+ */
+export async function declineInvitation(userEmail: string, invitationId: string): Promise<Invitation> {
+  const userId = await requireUserId(userEmail);
+  const client = await createAuthenticatedConvexClient(userEmail);
+
+  return client.mutation(api.invitations.mutations.decline, {
+    userId,
+    invitationId: asId<"invitations">(invitationId),
+  });
+}
+
+/**
  * Revokes a pending invitation.
  */
 export async function revokeInvitation(ownerEmail: string, invitationId: string): Promise<Invitation> {

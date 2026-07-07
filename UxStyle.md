@@ -40,6 +40,22 @@
 - Do not render tabs as nested button surfaces; tab styling must come from `TabNav` item states.
 - Active tab state must always be route-aware and exposed via `aria-current="page"`.
 
+## Semantic Status Tokens
+- Semantic state colors are design tokens in `globals.css` and must be used instead of raw Tailwind palette utilities:
+  - `positive` / `positive-soft`: favorable variances, confirmations, healthy budget state.
+  - `warning` / `warning-soft`: approaching limits, attention-needed states.
+  - `critical` / `critical-soft`: unfavorable variances, destructive actions, errors.
+- Soft variants are background tints; pair them with the strong token for text/icons.
+- Never rely on color alone: always pair semantic color with text or iconography.
+- Variance semantics: a favorable variance (income above plan, spending below plan) is `positive`; unfavorable is `critical`; on-plan is neutral.
+
+## Shared Data-Display Primitives
+- `StatCard` (`src/components/ui/stat-card.tsx`): key figures on dashboards and report summaries.
+- `VarianceBar` (`src/components/ui/variance-bar.tsx`): the standard expected-vs-actual comparison for the monthly report; do not build ad hoc comparison visuals.
+- `EmptyState` (`src/components/ui/empty-state.tsx`): every empty list, report, or onboarding surface must render an `EmptyState` with a clear next-action CTA. No dead-end screens.
+- `StatusPill` (`src/components/ui/status-pill.tsx`): roles, invite statuses, and variance chips.
+- All money rendering goes through `formatCents` / `formatSignedCents` (`src/lib/format/currency.ts`); do not instantiate `Intl.NumberFormat` in feature components.
+
 ## Typography
 - Sans: Manrope (UI, labels, data displays)
 - Serif: Fraunces (headlines, key value statements)

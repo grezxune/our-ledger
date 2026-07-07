@@ -5,7 +5,6 @@ import { requireMembership } from "../lib/permissions";
 function mapTransaction(transaction: {
   _id: string;
   entityId: string;
-  source: "manual" | "plaid";
   kind: "one_off" | "recurring";
   type: "income" | "expense";
   status: "pending" | "posted" | "voided";
@@ -22,7 +21,6 @@ function mapTransaction(transaction: {
   return {
     id: transaction._id,
     entityId: transaction.entityId,
-    source: transaction.source,
     kind: transaction.kind,
     type: transaction.type,
     status: transaction.status,

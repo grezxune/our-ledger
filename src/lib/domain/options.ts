@@ -21,3 +21,11 @@ export const BUDGET_PERIOD_OPTIONS = [
   { label: "Monthly", value: "monthly" },
   { label: "Yearly", value: "yearly" },
 ] as const;
+
+export const ACCOUNT_PURPOSE_OPTIONS = [
+  { label: "Income account", value: "income" },
+  { label: "Expense funding account", value: "expense_funding" },
+  { label: "Credit card", value: "credit_card" },
+  { label: "Payoff reserve", value: "payoff_reserve" },
+  { label: "Other", value: "other" },
+] as const;

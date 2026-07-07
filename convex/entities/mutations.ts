@@ -47,6 +47,33 @@ export const create = authenticatedMutation({
       createdAt: now,
     });
 
+    // Provision the working budget up front so income and expense planning
+    // never dead-ends on a separate "create a budget" step.
+    const budgetId = await ctx.db.insert("entityBudgets", {
+      entityId,
+      name: `${args.input.name.trim()} budget`,
+      period: "monthly",
+      effectiveDate: now.slice(0, 10),
+      status: "active",
+      createdByUserId: args.userId,
+      updatedByUserId: args.userId,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await recordAuditEvent(ctx, {
+      actorUserId: args.userId,
+      entityId,
+      action: "budget.created",
+      target: budgetId,
+      metadata: {
+        budgetId: String(budgetId),
+        name: `${args.input.name.trim()} budget`,
+        period: "monthly",
+        effectiveDate: now.slice(0, 10),
+      },
+    });
+
     await recordAuditEvent(ctx, {
       actorUserId: args.userId,
       action: "entity.created",

@@ -8,7 +8,7 @@ describe("recurring expense planner", () => {
       <RecurringExpensePlanner
         accounts={[]}
         addRecurringExpenseAction={async () => {}}
-        createAccountAction={async () => ({ id: "acct_1", name: "Checking", source: "manual" })}
+        createAccountAction={async () => ({ id: "acct_1", name: "Checking", purpose: "expense_funding" })}
         createExpenseCategoryAction={async () => ({ id: "cat_1", name: "Housing" })}
         createInstitutionAction={async () => ({ id: "inst_1", name: "Bank" })}
         expenseCategories={[]}
@@ -36,13 +36,13 @@ describe("recurring expense planner", () => {
             entityId: "entity_1",
             name: "Checking",
             currency: "USD",
-            source: "manual",
+            purpose: "expense_funding",
             createdAt: "2026-01-01T00:00:00.000Z",
             updatedAt: "2026-01-01T00:00:00.000Z",
           },
         ]}
         addRecurringExpenseAction={async () => {}}
-        createAccountAction={async () => ({ id: "acct_2", name: "Savings", source: "manual" })}
+        createAccountAction={async () => ({ id: "acct_2", name: "Savings", purpose: "expense_funding" })}
         createExpenseCategoryAction={async () => ({ id: "cat_2", name: "Utilities" })}
         createInstitutionAction={async () => ({ id: "inst_2", name: "Credit Union" })}
         expenseCategories={[{ id: "cat_1", name: "Housing" }]}

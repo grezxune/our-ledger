@@ -102,6 +102,16 @@ export const createBudget = authenticatedMutation({
   },
   handler: async (ctx, args) => {
     await requireMembership(ctx, args.userId, args.entityId);
+    const existingActiveBudget = await ctx.db
+      .query("entityBudgets")
+      .withIndex("by_entityId_status", (queryBuilder) =>
+        queryBuilder.eq("entityId", args.entityId).eq("status", "active"),
+      )
+      .first();
+    if (existingActiveBudget) {
+      throw new Error("This entity already has an active working budget.");
+    }
+
     const now = nowIso();
     const budgetId = await ctx.db.insert("entityBudgets", {
       entityId: args.entityId,

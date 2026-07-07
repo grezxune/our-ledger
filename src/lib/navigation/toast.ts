@@ -14,6 +14,9 @@ const TOAST_MESSAGES = {
   "unplanned-income-removed": "Unplanned income source removed.",
   "one-off-expense-added": "One-off expense entry added.",
   "one-off-expense-removed": "One-off expense entry removed.",
+  "account-created": "Account added.",
+  "account-updated": "Account updated.",
+  "account-removed": "Account removed.",
   "account-balance-saved": "Account balance saved.",
   "account-balance-removed": "Account balance removed.",
   "credit-reconciliation-saved": "Credit card reconciliation saved.",
@@ -23,6 +26,7 @@ const TOAST_MESSAGES = {
   "invitation-created": "Invitation sent.",
   "invitation-revoked": "Invitation revoked.",
   "invitation-accepted": "Invitation accepted.",
+  "invitation-declined": "Invitation declined.",
   "storage-configured": "Storage configuration validated.",
 } as const;
 

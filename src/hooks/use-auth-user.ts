@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useSession } from "next-auth/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -22,14 +22,29 @@ interface UseAuthUserResult {
  */
 export function useAuthUser(): UseAuthUserResult {
   const { data: session, status } = useSession();
+  // Convex auth state reflects whether the minted Convex JWT is attached to the
+  // client. NextAuth can report "authenticated" a beat before the Convex token
+  // lands, so authenticated queries must wait on this — not just the session.
+  const { isAuthenticated: isConvexAuthenticated, isLoading: isConvexAuthLoading } = useConvexAuth();
   const email = session?.user?.email?.trim().toLowerCase() || null;
   const ensureUser = useMutation(api.users.mutations.ensureUser);
   const ensureInFlightRef = useRef<string | null>(null);
-  const user = useQuery(api.users.queries.getByEmail, email ? { email } : "skip");
+
+  const isSessionAuthenticated = status === "authenticated" && Boolean(email);
+  // Only issue the bootstrap query once the Convex client has a verified identity,
+  // otherwise the server rejects it with "Authentication required".
+  const canQueryConvex = isSessionAuthenticated && isConvexAuthenticated;
+  const user = useQuery(
+    api.users.queries.getByEmail,
+    canQueryConvex && email ? { email } : "skip",
+  );
 
   const isSessionLoading = status === "loading";
-  const isAuthenticated = status === "authenticated" && Boolean(email);
-  const isLoading = isSessionLoading || (isAuthenticated && user === undefined);
+  const isAuthenticated = isSessionAuthenticated;
+  const isLoading =
+    isSessionLoading ||
+    (isSessionAuthenticated && (isConvexAuthLoading || !isConvexAuthenticated)) ||
+    (canQueryConvex && user === undefined);
   const userId = (user?.id as Id<"users"> | undefined) ?? null;
   const appUser: AppUser | null = user
     ? {
@@ -41,7 +56,9 @@ export function useAuthUser(): UseAuthUserResult {
     : null;
 
   useEffect(() => {
-    if (!email || status !== "authenticated" || user !== null) {
+    // Provision the user record only once Convex has a verified identity and the
+    // lookup has resolved to "no user yet" (null, not the pending undefined).
+    if (!email || !canQueryConvex || user !== null) {
       return;
     }
     if (ensureInFlightRef.current === email) {
@@ -56,7 +73,7 @@ export function useAuthUser(): UseAuthUserResult {
     }).finally(() => {
       ensureInFlightRef.current = null;
     });
-  }, [email, ensureUser, session?.user?.name, session?.user?.platformRole, status, user]);
+  }, [canQueryConvex, email, ensureUser, session?.user?.name, session?.user?.platformRole, user]);
 
   const authArgs = useCallback(
     <T extends Record<string, unknown>>(args: T): AuthenticatedArgs<T> | "skip" => {

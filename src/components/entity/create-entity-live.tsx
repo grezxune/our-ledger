@@ -3,16 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
-import { FolderPlus } from "lucide-react";
+import { FolderPlus, Loader2 } from "lucide-react";
 import type { Session } from "next-auth";
 import { api } from "@convex/_generated/api";
-import { AddressAutocompleteField } from "@/components/entity/address-autocomplete-field";
+import { EntityProfileFields } from "@/components/entity/entity-profile-fields";
+import { EntityTypePicker } from "@/components/entity/entity-type-picker";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { InputField, SelectField, TextareaField } from "@/components/ui/field";
 import { useAuthUser } from "@/hooks/use-auth-user";
-import { CURRENCY_OPTIONS, ENTITY_TYPE_OPTIONS } from "@/lib/domain/options";
 import { parseEntityAddressFormData } from "@/lib/domain/entity-address-form";
 import { withToast } from "@/lib/navigation/toast";
 
@@ -21,7 +20,9 @@ interface CreateEntityLiveProps {
 }
 
 /**
- * Client-side entity creation form using Convex mutations.
+ * Client-side entity creation form using Convex mutations. Creation
+ * auto-provisions a working budget server-side, so success lands the user
+ * on a ready-to-use entity dashboard.
  */
 export function CreateEntityLive({ session }: CreateEntityLiveProps) {
   const router = useRouter();
@@ -53,35 +54,51 @@ export function CreateEntityLive({ session }: CreateEntityLiveProps) {
       router.push(withToast(`/entity/${entity.id}`, "entity-created"));
     } catch (createError) {
       setError(createError instanceof Error ? createError.message : "Unable to create entity.");
-    } finally {
       setIsSaving(false);
     }
   }
 
   return (
     <AppShell session={session}>
-      <Card title="Create Entity">
-        <form action={handleCreate} className="grid gap-4 sm:grid-cols-2">
-          <SelectField defaultValue="household" label="Entity Type" name="type" options={[...ENTITY_TYPE_OPTIONS]} />
-          <InputField label="Name" name="name" required />
-          <SelectField defaultValue="USD" label="Currency" name="currency" options={[...CURRENCY_OPTIONS]} />
-          <AddressAutocompleteField />
-          <div className="sm:col-span-2">
-            <TextareaField label="Description" name="description" rows={3} />
-          </div>
-          {error ? <p className="sm:col-span-2 text-sm text-red-500">{error}</p> : null}
-          <div className="sm:col-span-2">
-            <Button
-              ariaLabel="Create entity"
-              disabled={!userId || isSaving}
-              startIcon={<FolderPlus className="size-4" />}
-              type="submit"
-            >
-              {isSaving ? "Creating..." : "Create Entity"}
-            </Button>
-          </div>
-        </form>
-      </Card>
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+        <div className="reveal-up">
+          <h1 className="font-serif text-3xl leading-tight">Create a shared space</h1>
+          <p className="mt-2 text-sm text-foreground/70">
+            Set up a household or business entity. We&apos;ll start a working budget for you
+            automatically so you can begin planning right away.
+          </p>
+        </div>
+        <Card className="reveal-up reveal-delay-1">
+          <form action={handleCreate} className="grid gap-4 sm:grid-cols-2">
+            <EntityTypePicker />
+            <EntityProfileFields />
+            {error ? (
+              <p className="rounded-xl bg-critical-soft px-3 py-2 text-sm text-critical sm:col-span-2" role="alert">
+                {error}
+              </p>
+            ) : null}
+            <div className="sm:col-span-2">
+              <Button
+                ariaLabel="Create entity"
+                disabled={!userId || isSaving}
+                startIcon={
+                  isSaving ? (
+                    <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+                  ) : (
+                    <FolderPlus className="size-4" />
+                  )
+                }
+                type="submit"
+              >
+                {isSaving ? "Creating..." : "Create Entity"}
+              </Button>
+              <p className="mt-2 text-xs text-foreground/60">
+                You can invite collaborators after creating.
+              </p>
+            </div>
+          </form>
+        </Card>
+      </div>
     </AppShell>
   );
 }

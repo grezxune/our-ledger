@@ -45,13 +45,11 @@ export function AddressAutocompleteField({ defaultValue }: AddressAutocompleteFi
   const [isResolvingAddress, setIsResolvingAddress] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
   useEffect(() => {
+    // Short/settled queries are cleared by the change handler; this effect only owns the debounced fetch.
     const query = lookupValue.trim();
     if (!query || query.length < 3 || (address && query === address.formatted)) {
-      setSuggestions([]);
-      setActiveIndex(-1);
       return;
     }
-
     const controller = new AbortController();
     const timeout = window.setTimeout(async () => {
       setLookupError(null);
@@ -137,6 +135,10 @@ export function AddressAutocompleteField({ defaultValue }: AddressAutocompleteFi
           onChange={(event) => {
             setLookupValue(event.target.value);
             setAddress(null);
+            if (event.target.value.trim().length < 3) {
+              setSuggestions([]);
+              setActiveIndex(-1);
+            }
           }}
           onKeyDown={(event) => {
             if (suggestions.length === 0) {

@@ -1,20 +1,21 @@
 "use client";
 
+import { ArrowRightLeft } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { InputField } from "@/components/ui/field";
+import { EmptyState } from "@/components/ui/empty-state";
 import { CreditCardReconciliationList } from "@/components/entity/credit-card-reconciliation-list";
 import { MonthlyAccountBalances } from "@/components/entity/monthly-account-balances";
 import { MonthlyOneOffExpenseEntries } from "@/components/entity/monthly-one-off-expense-entries";
 import { MonthlyUnplannedIncomeSources } from "@/components/entity/monthly-unplanned-income-sources";
 import { formatMonthLabel } from "@/lib/budget/monthly";
+import { formatCents } from "@/lib/format/currency";
 import type { BudgetMonthlySnapshot, EntityAccount } from "@/lib/domain/types";
 
 interface MonthlyBudgetSnapshotProps {
   month: string;
   currency: string;
   accounts: EntityAccount[];
-  snapshot: BudgetMonthlySnapshot | undefined;
-  setSnapshotMonthAction: (month: string) => void;
+  snapshot: BudgetMonthlySnapshot;
   addUnplannedIncomeSourceAction: (formData: FormData) => Promise<void>;
   removeUnplannedIncomeSourceAction: (unplannedIncomeSourceId: string) => Promise<void>;
   addOneOffExpenseEntryAction: (formData: FormData) => Promise<void>;
@@ -25,19 +26,15 @@ interface MonthlyBudgetSnapshotProps {
   removeCreditCardReconciliationAction: (creditCardReconciliationId: string) => Promise<void>;
 }
 
-function formatCurrency(amountCents: number, currency: string): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amountCents / 100);
-}
-
 /**
- * Month-focused budget snapshot with plan-vs-actual totals and reconciliation tools.
+ * Close-the-month workspace: recommended funds movement plus the manual
+ * actuals capture sections (balances, one-offs, unplanned income, cards).
  */
 export function MonthlyBudgetSnapshot({
   month,
   currency,
   accounts,
   snapshot,
-  setSnapshotMonthAction,
   addUnplannedIncomeSourceAction,
   removeUnplannedIncomeSourceAction,
   addOneOffExpenseEntryAction,
@@ -47,117 +44,86 @@ export function MonthlyBudgetSnapshot({
   upsertCreditCardReconciliationAction,
   removeCreditCardReconciliationAction,
 }: MonthlyBudgetSnapshotProps) {
-  if (!snapshot) {
-    return (
-      <Card title="Monthly Budget Snapshot">
-        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-end">
-          <p className="text-sm text-foreground/75">Loading month snapshot details...</p>
-          <InputField
-            label="Month"
-            name="snapshotMonth"
-            onChange={(event) => setSnapshotMonthAction(event.target.value)}
-            type="month"
-            value={month}
+  const contextFigures = [
+    { label: "Income account balance", value: snapshot.incomeAccountBalanceCents },
+    { label: "Total account balance", value: snapshot.totalAccountBalanceCents },
+    { label: "Credit card payoff need", value: snapshot.creditCardPayoffNeedCents },
+    { label: "Total movement needed", value: snapshot.totalMovementNeededCents },
+  ];
+
+  return (
+    <>
+      <Card title="Recommended movement">
+        <p className="text-sm text-foreground/75">
+          Move {formatCents(snapshot.totalMovementNeededCents, currency)} from income into the destination buckets below to
+          cover {formatMonthLabel(month)}.
+        </p>
+        {snapshot.suggestedTransfers.length > 0 ? (
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {snapshot.suggestedTransfers.map((transfer) => (
+              <li className="rounded-xl border border-line/70 px-3 py-2" key={transfer.purpose}>
+                <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">{transfer.label}</p>
+                <p className="mt-1 font-semibold tabular-nums">{formatCents(transfer.amountCents, currency)}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            className="mt-3 px-4 py-6"
+            description="Record account balances and card reconciliations below to see where funds should move."
+            icon={<ArrowRightLeft className="size-5" />}
+            title="No movement needed"
+          />
+        )}
+        <div className="mt-3 grid gap-2 text-xs text-foreground/75 sm:grid-cols-2 lg:grid-cols-4">
+          {contextFigures.map((figure) => (
+            <p key={figure.label}>
+              {figure.label}: <span className="font-medium tabular-nums">{formatCents(figure.value, currency)}</span>
+            </p>
+          ))}
+        </div>
+      </Card>
+
+      <Card title="Record actuals">
+        <p className="text-sm text-foreground/75">
+          Record what actually happened this month — account balances, one-off spending, extra income, and card payoffs.
+          Everything here feeds the plan-vs-actual comparison above.
+        </p>
+        <div className="mt-4 grid gap-4">
+          <MonthlyAccountBalances
+            accountBalances={snapshot.accountBalances}
+            accounts={accounts}
+            currency={currency}
+            month={month}
+            removeMonthlyAccountBalanceAction={removeMonthlyAccountBalanceAction}
+            upsertMonthlyAccountBalanceAction={upsertMonthlyAccountBalanceAction}
+          />
+          <MonthlyOneOffExpenseEntries
+            accounts={accounts}
+            addOneOffExpenseEntryAction={addOneOffExpenseEntryAction}
+            currency={currency}
+            expenseEntries={snapshot.oneOffExpenseEntries}
+            month={month}
+            removeOneOffExpenseEntryAction={removeOneOffExpenseEntryAction}
+          />
+          <MonthlyUnplannedIncomeSources
+            accounts={accounts}
+            addUnplannedIncomeSourceAction={addUnplannedIncomeSourceAction}
+            currency={currency}
+            incomeSources={snapshot.unplannedIncomeSources}
+            month={month}
+            removeUnplannedIncomeSourceAction={removeUnplannedIncomeSourceAction}
+          />
+          <CreditCardReconciliationList
+            accounts={accounts}
+            currency={currency}
+            month={month}
+            reconciliations={snapshot.creditCardReconciliations}
+            removeCreditCardReconciliationAction={removeCreditCardReconciliationAction}
+            upsertCreditCardReconciliationAction={upsertCreditCardReconciliationAction}
           />
         </div>
       </Card>
-    );
-  }
-
-  return (
-    <Card title="Monthly Budget Snapshot">
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-end">
-        <div>
-          <p className="text-sm text-foreground/75">
-            {formatMonthLabel(month)} snapshot across expected budget totals and actual posted transactions.
-          </p>
-        </div>
-        <InputField
-          label="Month"
-          name="snapshotMonth"
-          onChange={(event) => setSnapshotMonthAction(event.target.value)}
-          type="month"
-          value={month}
-        />
-      </div>
-
-      <div className="mt-4 grid gap-3 md:grid-cols-3">
-        <div className="rounded-xl border border-line bg-surface p-3">
-          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Expected Income</p>
-          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.expectedIncomeCents, currency)}</p>
-        </div>
-        <div className="rounded-xl border border-line bg-surface p-3">
-          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Expected Expenses</p>
-          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.expectedExpenseCents, currency)}</p>
-        </div>
-        <div className="rounded-xl border border-line bg-surface p-3">
-          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Expected Remaining</p>
-          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.expectedRemainingCents, currency)}</p>
-        </div>
-        <div className="rounded-xl border border-line bg-surface p-3">
-          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Actual Income</p>
-          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.actualIncomeCents, currency)}</p>
-        </div>
-        <div className="rounded-xl border border-line bg-surface p-3">
-          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Actual Expenses</p>
-          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.actualExpenseCents, currency)}</p>
-          <p className="mt-1 text-xs text-foreground/70">
-            Includes one-off expenses: {formatCurrency(snapshot.oneOffExpenseCents, currency)}
-          </p>
-        </div>
-        <div className="rounded-xl border border-line bg-surface p-3">
-          <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Actual Remaining</p>
-          <p className="mt-1 text-base font-semibold">{formatCurrency(snapshot.actualRemainingCents, currency)}</p>
-        </div>
-      </div>
-
-      <div className="mt-3 grid gap-2 text-xs text-foreground/75 md:grid-cols-2">
-        <p>Income variance: {formatCurrency(snapshot.incomeVarianceCents, currency)}</p>
-        <p>Expense variance: {formatCurrency(snapshot.expenseVarianceCents, currency)}</p>
-        <p>Remaining variance: {formatCurrency(snapshot.remainingVarianceCents, currency)}</p>
-        <p>
-          Total reconciliation gap: {formatCurrency(snapshot.totalReconciliationGapCents, currency)} ({snapshot.reconciledCardCount} account(s))
-        </p>
-        <p>Total account balance: {formatCurrency(snapshot.totalAccountBalanceCents, currency)}</p>
-      </div>
-
-      <div className="mt-4 grid gap-4">
-        <MonthlyAccountBalances
-          accountBalances={snapshot.accountBalances}
-          accounts={accounts}
-          currency={currency}
-          month={month}
-          removeMonthlyAccountBalanceAction={removeMonthlyAccountBalanceAction}
-          upsertMonthlyAccountBalanceAction={upsertMonthlyAccountBalanceAction}
-        />
-
-        <MonthlyUnplannedIncomeSources
-          accounts={accounts}
-          addUnplannedIncomeSourceAction={addUnplannedIncomeSourceAction}
-          currency={currency}
-          incomeSources={snapshot.unplannedIncomeSources}
-          month={month}
-          removeUnplannedIncomeSourceAction={removeUnplannedIncomeSourceAction}
-        />
-
-        <MonthlyOneOffExpenseEntries
-          accounts={accounts}
-          addOneOffExpenseEntryAction={addOneOffExpenseEntryAction}
-          currency={currency}
-          expenseEntries={snapshot.oneOffExpenseEntries}
-          month={month}
-          removeOneOffExpenseEntryAction={removeOneOffExpenseEntryAction}
-        />
-
-        <CreditCardReconciliationList
-          accounts={accounts}
-          currency={currency}
-          month={month}
-          reconciliations={snapshot.creditCardReconciliations}
-          removeCreditCardReconciliationAction={removeCreditCardReconciliationAction}
-          upsertCreditCardReconciliationAction={upsertCreditCardReconciliationAction}
-        />
-      </div>
-    </Card>
+    </>
   );
 }
