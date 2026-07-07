@@ -8,7 +8,8 @@ interface ReportPageProps {
 }
 
 /**
- * Entity monthly report section for cadence-based financial meetings.
+ * Entity close-the-month report: plan-vs-actual comparison plus manual actuals
+ * capture for cadence-based financial meetings.
  */
 export default async function EntityReportPage({ params }: ReportPageProps) {
   const { id } = await params;
@@ -25,7 +26,7 @@ export default async function EntityReportPage({ params }: ReportPageProps) {
 
   return (
     <EntityShell entity={entity} membership={membership} session={session}>
-      <EntityBudgetLive currency={entity.currency} entityId={id} mode="snapshot" />
+      <EntityBudgetLive currency={entity.currency} entityId={id} entityName={entity.name} mode="report" />
     </EntityShell>
   );
 }

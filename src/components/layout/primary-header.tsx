@@ -100,7 +100,7 @@ export function PrimaryHeader({ isAuthenticated, isSuperAdmin, email, image, nam
           </p>
         </div>
 
-        <div className="hidden items-center gap-2 xl:flex">
+        <div className="hidden items-center gap-2.5 xl:flex">
           <TabNav ariaLabel="Primary" items={desktopTabs} />
 
           {isAuthenticated ? (
@@ -119,6 +119,7 @@ export function PrimaryHeader({ isAuthenticated, isSuperAdmin, email, image, nam
                   </Link>
                 </Button>
               ) : null}
+              <span aria-hidden className="h-6 w-px bg-line/80" />
               <UserAvatarMenu email={email} image={image} name={name} />
             </>
           ) : (
@@ -144,6 +145,7 @@ export function PrimaryHeader({ isAuthenticated, isSuperAdmin, email, image, nam
         </Button>
       </div>
       <MobileNavDrawer
+        email={email}
         isAuthenticated={isAuthenticated}
         isSuperAdmin={isSuperAdmin}
         navItems={navItems}

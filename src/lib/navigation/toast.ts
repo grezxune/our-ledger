@@ -26,6 +26,7 @@ const TOAST_MESSAGES = {
   "invitation-created": "Invitation sent.",
   "invitation-revoked": "Invitation revoked.",
   "invitation-accepted": "Invitation accepted.",
+  "invitation-declined": "Invitation declined.",
   "storage-configured": "Storage configuration validated.",
 } as const;
 

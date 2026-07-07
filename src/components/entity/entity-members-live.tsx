@@ -2,14 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { Send, Trash2 } from "lucide-react";
 import type { Session } from "next-auth";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { EntityShell } from "@/components/entity/entity-shell";
-import { Button } from "@/components/ui/button";
+import { EntityShellFallback } from "@/components/entity/entity-shell-fallback";
+import { MembersInvitePanel } from "@/components/entity/members-invite-panel";
+import { MembersTable } from "@/components/entity/members-table";
 import { Card } from "@/components/ui/card";
-import { InputField, SelectField } from "@/components/ui/field";
 import { useEntityAccess } from "@/hooks/use-entity-access";
 import { useToastSignal } from "@/hooks/use-toast-signal";
 import type { Invitation, Membership } from "@/lib/domain/types";
@@ -18,11 +18,6 @@ interface EntityMembersLiveProps {
   session: Session;
   entityId: string;
 }
-
-const INVITE_ROLE_OPTIONS = [
-  { label: "User", value: "user" },
-  { label: "Owner", value: "owner" },
-];
 
 /**
  * Live members + invitation management experience.
@@ -34,6 +29,7 @@ export function EntityMembersLive({ session, entityId }: EntityMembersLiveProps)
   const createInvitation = useMutation(api.invitations.mutations.create);
   const revokeInvitation = useMutation(api.invitations.mutations.revoke);
   const [error, setError] = useState<string | null>(null);
+  const isOwner = membership?.role === "owner";
 
   const memberQueryArgs = useMemo(
     () => (userId ? { userId, entityId: resolvedEntityId } : "skip"),
@@ -81,77 +77,28 @@ export function EntityMembersLive({ session, entityId }: EntityMembersLiveProps)
   }
 
   if (isLoading || !entity || !membership) {
-    return (
-      <EntityShell
-        entity={{
-          id: entityId,
-          type: "household",
-          name: "Loading...",
-          address: { formatted: "Loading...", line1: "Loading...", countryCode: "US" },
-          currency: "USD",
-          createdAt: "",
-          updatedAt: "",
-        }}
-        membership={{ id: "loading", entityId, userEmail: session.user?.email || "", role: "user", createdAt: "" }}
-        session={session}
-      >
-        <Card title="Members">
-          <p className="text-sm text-foreground/75">Loading members...</p>
-        </Card>
-      </EntityShell>
-    );
+    return <EntityShellFallback entityId={entityId} message="Loading members..." session={session} title="Members" />;
   }
 
   return (
     <EntityShell entity={entity} membership={membership} session={session}>
-      <div className="grid gap-5 xl:grid-cols-[1fr_1fr]">
-        <Card title="Current Members">
-          <ul className="space-y-2 text-sm">
-            {members.map((member) => (
-              <li className="rounded-xl border border-line bg-surface p-3" key={member.id}>
-                {member.userEmail} · {member.role}
-              </li>
-            ))}
-            {members.length === 0 ? <li className="text-foreground/70">No members found.</li> : null}
-          </ul>
+      <div className="grid items-start gap-5 xl:grid-cols-[1.4fr_1fr]">
+        <Card title="Members">
+          <MembersTable isOwner={isOwner} members={members} />
         </Card>
 
         <Card title="Invitations">
-          {membership.role === "owner" ? (
-            <>
-              <form action={handleCreateInvitation} className="flex flex-col gap-3">
-                <InputField label="Invite Email" name="email" required type="email" />
-                <SelectField defaultValue="user" label="Role" name="role" options={INVITE_ROLE_OPTIONS} />
-                <Button ariaLabel="Send invitation" startIcon={<Send className="size-4" />} type="submit">
-                  Send Invite
-                </Button>
-              </form>
-              {error ? <p className="mt-3 text-sm text-red-500">{error}</p> : null}
-              <ul className="mt-4 space-y-2 text-sm">
-                {invitations.map((invite) => (
-                  <li className="rounded-xl border border-line p-3" key={invite.id}>
-                    {invite.email} · {invite.role} · {invite.status}
-                    {invite.status === "pending" ? (
-                      <div className="mt-2">
-                        <Button
-                          ariaLabel={`Revoke invitation for ${invite.email}`}
-                          onClick={() => handleRevoke(invite.id)}
-                          startIcon={<Trash2 className="size-4" />}
-                          tooltip={`Revoke invite for ${invite.email}`}
-                          type="button"
-                          variant="danger"
-                        >
-                          Revoke
-                        </Button>
-                      </div>
-                    ) : null}
-                  </li>
-                ))}
-                {invitations.length === 0 ? <li className="text-foreground/70">No pending invitations.</li> : null}
-              </ul>
-            </>
+          {isOwner ? (
+            <MembersInvitePanel
+              error={error}
+              invitations={invitations}
+              onCreateInvitation={handleCreateInvitation}
+              onRevoke={(invitationId) => void handleRevoke(invitationId)}
+            />
           ) : (
-            <p className="text-sm text-foreground/75">Invite management is available to entity owners.</p>
+            <p className="text-sm text-foreground/75">
+              Invite management is available to entity owners. Ask an owner to add or remove collaborators.
+            </p>
           )}
         </Card>
       </div>

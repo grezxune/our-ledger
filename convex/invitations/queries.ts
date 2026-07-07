@@ -8,7 +8,7 @@ function mapInvitation(invitation: {
   entityId: string;
   email: string;
   role: "owner" | "user";
-  status: "pending" | "accepted" | "revoked" | "expired";
+  status: "pending" | "accepted" | "revoked" | "declined" | "expired";
   invitedByUserId: string;
   createdAt: string;
 }) {
@@ -44,7 +44,9 @@ export const listEntityInvitations = authenticatedQuery({
 });
 
 /**
- * Lists invitations addressed to the current user.
+ * Lists invitations addressed to the current user, enriched with the
+ * inviting entity's name and inviter email so invite UI can present
+ * meaningful context instead of raw ids.
  */
 export const listUserInvitations = authenticatedQuery({
   args: {
@@ -57,6 +59,20 @@ export const listUserInvitations = authenticatedQuery({
       .withIndex("by_email_status", (q) => q.eq("email", user.email).eq("status", "pending"))
       .collect();
 
-    return invitations.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(mapInvitation);
+    const sorted = invitations.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return Promise.all(
+      sorted.map(async (invitation) => {
+        const [entity, inviter] = await Promise.all([
+          ctx.db.get(invitation.entityId),
+          ctx.db.get(invitation.invitedByUserId),
+        ]);
+        return {
+          ...mapInvitation(invitation),
+          entityName: entity?.name,
+          entityType: entity?.type,
+          invitedByEmail: inviter?.email,
+        };
+      }),
+    );
   },
 });

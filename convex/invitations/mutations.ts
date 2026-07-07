@@ -11,7 +11,7 @@ function mapInvitation(invitation: {
   entityId: string;
   email: string;
   role: "owner" | "user";
-  status: "pending" | "accepted" | "revoked" | "expired";
+  status: "pending" | "accepted" | "revoked" | "declined" | "expired";
   invitedByUserId: string;
   createdAt: string;
 }) {
@@ -128,6 +128,40 @@ export const accept = authenticatedMutation({
     });
 
     return mapInvitation({ ...invitation, status: "accepted" });
+  },
+});
+
+/**
+ * Declines a pending invitation addressed to the caller.
+ */
+export const decline = authenticatedMutation({
+  args: {
+    userId: v.id("users"),
+    invitationId: v.id("invitations"),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUserById(ctx, args.userId);
+    const invitation = await ctx.db.get(args.invitationId);
+
+    if (!invitation || invitation.email !== user.email || invitation.status !== "pending") {
+      throw new Error("Invitation not found.");
+    }
+
+    await ctx.db.patch(args.invitationId, { status: "declined" });
+
+    await recordAuditEvent(ctx, {
+      actorUserId: args.userId,
+      entityId: invitation.entityId,
+      action: "invitation.declined",
+      target: invitation._id,
+      metadata: {
+        invitationId: String(invitation._id),
+        inviteEmail: invitation.email,
+        role: invitation.role,
+      },
+    });
+
+    return mapInvitation({ ...invitation, status: "declined" });
   },
 });
 

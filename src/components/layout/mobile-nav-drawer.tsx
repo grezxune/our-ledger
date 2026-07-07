@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { FolderPlus, LogIn, LogOut, Shield, X } from "lucide-react";
-import { PRODUCT_NAME } from "@/lib/household-principles";
+import { PRODUCT_MOTTO, PRODUCT_NAME } from "@/lib/household-principles";
 import { Button } from "@/components/ui/button";
 
 interface NavItem {
@@ -17,6 +17,7 @@ interface MobileNavDrawerProps {
   open: boolean;
   isAuthenticated: boolean;
   isSuperAdmin: boolean;
+  email?: string | null;
   navItems: NavItem[];
   onClose: () => void;
 }
@@ -25,11 +26,12 @@ const mobileNavLink =
   "inline-flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground/80 transition hover:bg-surface-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 const primaryAction =
   "inline-flex items-center gap-2 rounded-full bg-action-primary px-4 py-2 text-sm font-semibold text-action-primary-foreground transition hover:bg-action-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const sectionLabel = "px-3 text-[0.65rem] font-semibold tracking-[0.16em] text-foreground/55 uppercase";
 
 /**
  * Right-side mobile nav drawer rendered through a portal.
  */
-export function MobileNavDrawer({ open, isAuthenticated, isSuperAdmin, navItems, onClose }: MobileNavDrawerProps) {
+export function MobileNavDrawer({ open, isAuthenticated, isSuperAdmin, email, navItems, onClose }: MobileNavDrawerProps) {
   if (!open || typeof document === "undefined") {
     return null;
   }
@@ -49,8 +51,13 @@ export function MobileNavDrawer({ open, isAuthenticated, isSuperAdmin, navItems,
         id="mobile-site-nav"
       >
         <div className="flex min-h-full flex-col">
-          <div className="flex items-center justify-between">
-            <span className="font-serif text-xl">{PRODUCT_NAME}</span>
+          <div className="flex items-start justify-between">
+            <div>
+              <span className="font-serif text-xl">{PRODUCT_NAME}</span>
+              <p className="mt-0.5 font-serif text-[0.68rem] italic tracking-[0.1em] text-foreground/60">
+                {PRODUCT_MOTTO}
+              </p>
+            </div>
             <Button
               aria-label="Close mobile menu"
               className="inline-flex size-9 items-center justify-center rounded-full text-foreground/75 transition hover:bg-surface-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -62,7 +69,8 @@ export function MobileNavDrawer({ open, isAuthenticated, isSuperAdmin, navItems,
             </Button>
           </div>
 
-          <nav className="mt-5 grid gap-1" onClick={onClose}>
+          <nav className="mt-6 grid gap-1" onClick={onClose}>
+            <p className={`${sectionLabel} mb-1`}>Navigate</p>
             {navItems.map((item) => (
               <Button asChild className={mobileNavLink} key={item.href} variant="secondary">
                 <Link href={item.href}>
@@ -91,12 +99,16 @@ export function MobileNavDrawer({ open, isAuthenticated, isSuperAdmin, navItems,
 
           <div className="mt-auto border-t border-line/80 pt-4">
             {isAuthenticated ? (
-              <Button asChild className={mobileNavLink} variant="secondary">
-                <Link href="/api/auth/signout?callbackUrl=/">
-                  <LogOut aria-hidden className="size-4" />
-                  Sign Out
-                </Link>
-              </Button>
+              <>
+                <p className={sectionLabel}>Account</p>
+                {email ? <p className="mt-1 truncate px-3 text-xs text-foreground/65">{email}</p> : null}
+                <Button asChild className={`${mobileNavLink} mt-1`} variant="secondary">
+                  <Link href="/api/auth/signout?callbackUrl=/">
+                    <LogOut aria-hidden className="size-4" />
+                    Sign Out
+                  </Link>
+                </Button>
+              </>
             ) : (
               <Button asChild className={primaryAction}>
                 <Link href="/signin">

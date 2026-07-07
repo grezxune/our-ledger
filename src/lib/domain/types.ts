@@ -1,7 +1,7 @@
 export type EntityType = "household" | "business";
 export type MembershipRole = "owner" | "user";
 export type PlatformRole = "user" | "super_admin";
-export type InviteStatus = "pending" | "accepted" | "revoked" | "expired";
+export type InviteStatus = "pending" | "accepted" | "revoked" | "declined" | "expired";
 export type TransactionKind = "one_off" | "recurring";
 export type TransactionType = "income" | "expense";
 export type TransactionStatus = "pending" | "posted" | "voided";
@@ -55,6 +55,10 @@ export interface Invitation {
   status: InviteStatus;
   invitedBy: string;
   createdAt: string;
+  /** Present on user-addressed invitations for display context. */
+  entityName?: string;
+  entityType?: EntityType;
+  invitedByEmail?: string;
 }
 
 export interface RecurrenceRule {

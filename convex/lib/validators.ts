@@ -10,6 +10,7 @@ export const inviteStatusValidator = v.union(
   v.literal("pending"),
   v.literal("accepted"),
   v.literal("revoked"),
+  v.literal("declined"),
   v.literal("expired"),
 );
 

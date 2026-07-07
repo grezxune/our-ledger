@@ -2,18 +2,17 @@
 
 import { useState } from "react";
 import { useMutation } from "convex/react";
-import { Save } from "lucide-react";
+import { Loader2, Save } from "lucide-react";
 import type { Session } from "next-auth";
 import { api } from "@convex/_generated/api";
-import { AddressAutocompleteField } from "@/components/entity/address-autocomplete-field";
+import { EntityProfileFields } from "@/components/entity/entity-profile-fields";
 import { EntityShell } from "@/components/entity/entity-shell";
+import { EntityShellFallback } from "@/components/entity/entity-shell-fallback";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { InputField, SelectField, TextareaField } from "@/components/ui/field";
 import { useEntityAccess } from "@/hooks/use-entity-access";
 import { useToastSignal } from "@/hooks/use-toast-signal";
 import { parseEntityAddressFormData } from "@/lib/domain/entity-address-form";
-import { CURRENCY_OPTIONS } from "@/lib/domain/options";
 
 interface EntityUpdateLiveProps {
   session: Session;
@@ -21,7 +20,8 @@ interface EntityUpdateLiveProps {
 }
 
 /**
- * Owner-only live entity settings editor.
+ * Owner-only live entity settings editor sharing form standards with the
+ * create flow.
  */
 export function EntityUpdateLive({ session, entityId }: EntityUpdateLiveProps) {
   const { entity, isLoading, userId, membership } = useEntityAccess(entityId, { requireOwner: true });
@@ -59,42 +59,40 @@ export function EntityUpdateLive({ session, entityId }: EntityUpdateLiveProps) {
 
   if (isLoading || !entity || !membership) {
     return (
-      <EntityShell
-        entity={{
-          id: entityId,
-          type: "household",
-          name: "Loading...",
-          address: { formatted: "Loading...", line1: "Loading...", countryCode: "US" },
-          currency: "USD",
-          createdAt: "",
-          updatedAt: "",
-        }}
-        membership={{ id: "loading", entityId, userEmail: session.user?.email || "", role: "owner", createdAt: "" }}
+      <EntityShellFallback
+        entityId={entityId}
+        message="Loading entity settings..."
+        role="owner"
         session={session}
-      >
-        <Card title="Update Entity">
-          <p className="text-sm text-foreground/75">Loading entity settings...</p>
-        </Card>
-      </EntityShell>
+        title="Entity Settings"
+      />
     );
   }
 
   return (
     <EntityShell entity={entity} membership={membership} session={session}>
-      <Card title="Update Entity">
-        <form action={handleUpdate} className="grid gap-4 sm:grid-cols-2">
-          <InputField defaultValue={entity.name} label="Name" name="name" required />
-          <SelectField defaultValue={entity.currency} label="Currency" name="currency" options={[...CURRENCY_OPTIONS]} />
-          <AddressAutocompleteField defaultValue={entity.address} />
-          <div className="sm:col-span-2">
-            <TextareaField defaultValue={entity.description} label="Description" name="description" rows={3} />
-          </div>
-          {error ? <p className="sm:col-span-2 text-sm text-red-500">{error}</p> : null}
+      <Card title="Entity Settings">
+        <p className="text-sm text-foreground/70">
+          Update the profile everyone in this entity sees. Changes apply immediately.
+        </p>
+        <form action={handleUpdate} className="mt-4 grid gap-4 sm:grid-cols-2">
+          <EntityProfileFields entity={entity} />
+          {error ? (
+            <p className="rounded-xl bg-critical-soft px-3 py-2 text-sm text-critical sm:col-span-2" role="alert">
+              {error}
+            </p>
+          ) : null}
           <div className="sm:col-span-2">
             <Button
               ariaLabel="Save entity changes"
               disabled={!userId || isSaving}
-              startIcon={<Save className="size-4" />}
+              startIcon={
+                isSaving ? (
+                  <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+                ) : (
+                  <Save className="size-4" />
+                )
+              }
               type="submit"
             >
               {isSaving ? "Saving..." : "Save Changes"}

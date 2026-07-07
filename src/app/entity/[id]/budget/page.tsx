@@ -6,7 +6,8 @@ import { getEntityForUser, requireMembership } from "@/lib/data/entities";
 interface BudgetPageProps { params: Promise<{ id: string }>; }
 
 /**
- * Entity budget planning section with expected remaining money calculations.
+ * Entity plan page: income sources and the expected expense sheet with
+ * monthly-normalized totals and expected remaining money.
  */
 export default async function EntityBudgetPage({ params }: BudgetPageProps) {
   const { id } = await params;
@@ -23,7 +24,7 @@ export default async function EntityBudgetPage({ params }: BudgetPageProps) {
 
   return (
     <EntityShell entity={entity} membership={membership} session={session}>
-      <EntityBudgetLive currency={entity.currency} entityId={id} />
+      <EntityBudgetLive currency={entity.currency} entityId={id} entityName={entity.name} mode="plan" />
     </EntityShell>
   );
 }

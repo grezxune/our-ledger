@@ -1,6 +1,25 @@
 # Changelog
 
-## [0.3.0] - 2026-06-16
+## [0.3.1] - 2026-07-06
+
+- Established the redesign foundation: semantic status design tokens (`positive`/`warning`/`critical` with soft tints in both themes), shared `StatCard`, `VarianceBar`, `EmptyState`, and `StatusPill` primitives, and a cached `formatCents`/`formatSignedCents` currency helper replacing per-component formatters.
+- Entity creation now auto-provisions an active monthly working budget (audited), so income and expense planning is available immediately with no separate budget-creation step.
+- Completed the invitation lifecycle: invitees can now decline pending invitations (new audited `invitations.decline` mutation and `declined` status) alongside accept; owner revoke is unchanged.
+- Redesigned the home dashboard: a high-visibility pending-invitations banner (entity name, type, inviter, role pill, accept + confirm-to-decline), workspace entity cards with Report/Budget quick links, a first-run EmptyState, and a visually secondary recent-activity card; `listUserInvitations` is enriched with entity name/type and inviter email.
+- Rebuilt the members page: dense members table with role pills and joined dates, owner-only invite panel, invitation history with status pills and confirm-to-revoke, and an invite-someone EmptyState; polished the primary header, mobile drawer, and avatar menu.
+- Fixed the account form modal clearing the typed account name when an institution was created mid-flow, and fixed `CurrencyInputField` retaining its value after a successful form action reset.
+- Converted the transaction entry form's category syncing from effects to derived state and moved its error styling to semantic tokens.
+- Rebuilt the budget page as the "Plan" experience: entity-level income sources and an expected expense sheet as dense planning tables with monthly-normalized columns, total rows, inline under-table entry rows, and a StatCard summary (expected income / expenses / remaining with surplus-or-shortfall tone). Legacy entities without an active budget get a one-click "Start planning" EmptyState instead of a budget-creation form.
+- Rebuilt the monthly report as the "Close the month" experience: prev/next month navigation with a Today affordance, actual income/spending/remaining StatCards with favorable/unfavorable variance StatusPills, a Plan-vs-actual card using `VarianceBar`, a recommended-movement card, and restyled manual actuals sections (account balances, one-off expenses, unplanned income, credit-card reconciliation) in the dense planning-table style with EmptyStates and mobile stacked fallbacks.
+- Decomposed the 560-line `entity-budget-live.tsx` into focused ≤200-LOC modules: a shared Convex workspace hook, plan/actuals/catalog action hooks, extracted optimistic-update helpers, `BudgetPlanView` and `MonthlyReportView` compositions, and shared planning-table primitives; added `shiftMonthKey` plus pure variance-tone helpers with unit tests and expanded integration coverage.
+
+- Redesigned the entity flows as part of the core UX redesign: entity creation now uses a visual household/business type picker, shared profile fields with the update form, pending submit states, and an invite-collaborators hint.
+- Rebuilt the entity overview into a dashboard with budget-summary StatCards (expected income/expenses/remaining), Monthly Report and Budget CTAs, compact recent transactions/documents lists, and EmptyState CTAs when data is missing.
+- Polished the entity shell header (prominent name, type/role StatusPills, muted address/currency metadata) and kept entity context visible in the mobile section menu.
+- Turned the manage page into an operations hub with icon + description section shortcut cards while preserving the document upload area and recent uploads.
+- Replaced the accounts card list with a dense table (institution, plain-language purpose pills with a help tooltip, currency, row action menu), added an accounts EmptyState CTA, and split oversized entity components into focused ≤200-LOC modules.
+- Fixed the account form modal tests by removing a key-adjacent JSX spread that forced the classic JSX runtime under bun, and moved the nested institution modal into its own component.
+- Fixed a lint error in the address autocomplete field by moving suggestion clearing out of the effect body into the change handler.
 
 - Added an AI `Statements` section: upload a credit card or bank statement (PDF, CSV, image, or text) and have an OpenRouter model extract and categorize every transaction.
 - Added per-category overspending insights that compare statement spend against the entity's planned monthly recurring expenses, plus an AI summary, top merchants, and a full transaction list.

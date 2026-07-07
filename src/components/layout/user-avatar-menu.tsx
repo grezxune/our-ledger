@@ -53,12 +53,13 @@ export function UserAvatarMenu({ email, image, name }: UserAvatarMenuProps) {
 
       <div className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-line bg-surface p-2 shadow-lg">
         <div className="rounded-lg px-2 py-2 text-xs text-foreground/70">
-          <p className="font-medium text-foreground">Signed in</p>
+          <p className="font-medium text-foreground">{name || "Signed in"}</p>
           <p className="truncate">{email || "Unknown account"}</p>
         </div>
+        <div aria-hidden className="my-1 border-t border-line/70" />
         <Link
           aria-label="Sign out"
-          className="mt-1 inline-flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm transition hover:bg-surface-muted/50"
+          className="inline-flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm transition hover:bg-surface-muted/50"
           href="/api/auth/signout?callbackUrl=/"
         >
           <LogOut aria-hidden className="size-4" />

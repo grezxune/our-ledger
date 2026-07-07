@@ -3,14 +3,18 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useQuery } from "convex/react";
-import { FolderKanban, ReceiptText, Wallet } from "lucide-react";
+import { CalendarRange, PiggyBank, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import type { Session } from "next-auth";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { EntityOverviewRecents } from "@/components/entity/entity-overview-recents";
 import { EntityShell } from "@/components/entity/entity-shell";
+import { EntityShellFallback } from "@/components/entity/entity-shell-fallback";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { StatCard } from "@/components/ui/stat-card";
 import { useEntityAccess } from "@/hooks/use-entity-access";
+import { formatCents } from "@/lib/format/currency";
 import type { EntityBudget, EntityDocument, LedgerTransaction } from "@/lib/domain/types";
 
 interface EntityOverviewLiveProps {
@@ -18,12 +22,15 @@ interface EntityOverviewLiveProps {
   entityId: string;
 }
 
-function formatCurrency(amountCents: number, currency: string): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amountCents / 100);
+function remainingDelta(remainingCents: number): { text: string; tone: "positive" | "critical" | "neutral" } {
+  if (remainingCents > 0) return { text: "Surplus planned", tone: "positive" };
+  if (remainingCents < 0) return { text: "Shortfall planned", tone: "critical" };
+  return { text: "Break even", tone: "neutral" };
 }
 
 /**
- * Live entity overview with reactive budget, transaction, and document summaries.
+ * Entity overview dashboard: budget summary StatCards, primary report/budget
+ * CTAs, and recent transaction/document activity.
  */
 export function EntityOverviewLive({ session, entityId }: EntityOverviewLiveProps) {
   const { entity, isLoading, membership, userId } = useEntityAccess(entityId);
@@ -39,97 +46,87 @@ export function EntityOverviewLive({ session, entityId }: EntityOverviewLiveProp
 
   if (isLoading || !entity || !membership) {
     return (
-      <EntityShell
-        entity={{
-          id: entityId,
-          type: "household",
-          name: "Loading...",
-          address: { formatted: "Loading...", line1: "Loading...", countryCode: "US" },
-          currency: "USD",
-          createdAt: "",
-          updatedAt: "",
-        }}
-        membership={{ id: "loading", entityId, userEmail: session.user?.email || "", role: "user", createdAt: "" }}
+      <EntityShellFallback
+        entityId={entityId}
+        message="Loading overview..."
         session={session}
-      >
-        <Card title="Overview">
-          <p className="text-sm text-foreground/75">Loading overview...</p>
-        </Card>
-      </EntityShell>
+        title="Overview"
+      />
     );
   }
 
-  const transactions = allTransactions.slice(0, 8);
-  const documents = allDocuments.slice(0, 8);
+  const transactions = allTransactions.slice(0, 6);
+  const documents = allDocuments.slice(0, 6);
   const activeBudget = budgets.find((budget) => budget.status === "active") || budgets[0] || null;
+  const hasBudgetLines = Boolean(
+    activeBudget && activeBudget.incomeSources.length + activeBudget.recurringExpenses.length > 0,
+  );
 
   return (
     <EntityShell entity={entity} membership={membership} session={session}>
-      <div className="grid gap-5 xl:grid-cols-3">
-        <Card title="Monthly Report" className="xl:col-span-1">
-          {activeBudget ? (
-            <>
-              <p className="text-sm text-foreground/75">
-                {activeBudget.name} · {activeBudget.period}
-              </p>
-              <p className="mt-3 text-sm">Expected Monthly Remaining</p>
-              <p className="text-2xl font-semibold">
-                {formatCurrency(activeBudget.summary.expectedRemainingCents, entity.currency)}
-              </p>
-              <Button asChild ariaLabel="Open monthly report section" className="mt-3 rounded-lg px-3 py-1" variant="secondary">
-                <Link href={`/entity/${entityId}/report`}>
+      <section aria-label="Budget summary" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-serif text-2xl">This Month at a Glance</h2>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild ariaLabel="Open monthly report section">
+              <Link href={`/entity/${entityId}/report`}>
+                <CalendarRange aria-hidden className="size-4" />
+                Monthly report
+              </Link>
+            </Button>
+            <Button asChild ariaLabel="Open budget section" variant="secondary">
+              <Link href={`/entity/${entityId}/budget`}>
+                <Wallet aria-hidden className="size-4" />
+                Budget
+              </Link>
+            </Button>
+          </div>
+        </div>
+
+        {activeBudget && hasBudgetLines ? (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <StatCard
+              hint="per month"
+              icon={<TrendingUp className="size-4" />}
+              label="Expected Income"
+              value={formatCents(activeBudget.summary.projectedIncomeCents, entity.currency)}
+            />
+            <StatCard
+              hint="per month"
+              icon={<TrendingDown className="size-4" />}
+              label="Expected Expenses"
+              value={formatCents(activeBudget.summary.projectedExpenseCents, entity.currency)}
+            />
+            <StatCard
+              delta={remainingDelta(activeBudget.summary.expectedRemainingCents)}
+              icon={<PiggyBank className="size-4" />}
+              label="Expected Remaining"
+              value={formatCents(activeBudget.summary.expectedRemainingCents, entity.currency)}
+            />
+          </div>
+        ) : (
+          <EmptyState
+            action={
+              <Button asChild ariaLabel="Set up your budget">
+                <Link href={`/entity/${entityId}/budget`}>
                   <Wallet aria-hidden className="size-4" />
-                  Open Monthly Report
+                  Set up your budget
                 </Link>
               </Button>
-            </>
-          ) : (
-            <>
-              <p className="text-sm text-foreground/70">No budget created yet.</p>
-              <Button asChild ariaLabel="Open monthly report section" className="mt-3 rounded-lg px-3 py-1" variant="secondary">
-                <Link href={`/entity/${entityId}/report`}>
-                  <Wallet aria-hidden className="size-4" />
-                  Open Monthly Report
-                </Link>
-              </Button>
-            </>
-          )}
-        </Card>
+            }
+            description="Add income sources and recurring expenses to see expected income, expenses, and remaining funds here."
+            icon={<Wallet className="size-5" />}
+            title="Plan your first budget"
+          />
+        )}
+      </section>
 
-        <Card title="Recent Transactions" className="xl:col-span-1">
-          <ul className="space-y-2 text-sm">
-            {transactions.map((item) => (
-              <li className="rounded-xl border border-line/80 bg-surface px-3 py-2" key={item.id}>
-                {item.type} · ${(item.amountCents / 100).toFixed(2)} · {item.category}
-              </li>
-            ))}
-            {transactions.length === 0 ? <li className="text-foreground/70">No transactions yet.</li> : null}
-          </ul>
-          <Button asChild ariaLabel="Open transactions section" className="mt-3 rounded-lg px-3 py-1" variant="secondary">
-            <Link href={`/entity/${entityId}/transactions`}>
-              <ReceiptText aria-hidden className="size-4" />
-              Open Transactions
-            </Link>
-          </Button>
-        </Card>
-
-        <Card title="Recent Documents" className="xl:col-span-1">
-          <ul className="space-y-2 text-sm">
-            {documents.map((document) => (
-              <li className="rounded-xl border border-line/80 bg-surface px-3 py-2" key={document.id}>
-                {document.fileName} ({Math.round(document.sizeBytes / 1024)} KB)
-              </li>
-            ))}
-            {documents.length === 0 ? <li className="text-foreground/70">No documents uploaded yet.</li> : null}
-          </ul>
-          <Button asChild ariaLabel="Open manage tools section" className="mt-3 rounded-lg px-3 py-1" variant="secondary">
-            <Link href={`/entity/${entityId}/manage`}>
-              <FolderKanban aria-hidden className="size-4" />
-              Open Manage Tools
-            </Link>
-          </Button>
-        </Card>
-      </div>
+      <EntityOverviewRecents
+        currency={entity.currency}
+        documents={documents}
+        entityId={entityId}
+        transactions={transactions}
+      />
     </EntityShell>
   );
 }
