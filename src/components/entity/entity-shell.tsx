@@ -35,7 +35,7 @@ export function EntityShell({ session, entity, membership, children }: EntityShe
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <h1 className="font-serif text-3xl leading-tight">{entity.name}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight">{entity.name}</h1>
               <span className="flex flex-wrap items-center gap-2">
                 <StatusPill tone="accent">{ENTITY_TYPE_LABELS[entity.type]}</StatusPill>
                 <StatusPill tone="neutral">Your role: {ROLE_LABELS[membership.role]}</StatusPill>

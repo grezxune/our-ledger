@@ -27,7 +27,7 @@ export function EntityCardGrid({ entries, isLoading }: EntityCardGridProps) {
     return (
       <div aria-busy className="grid gap-4 md:grid-cols-2">
         {[0, 1].map((placeholder) => (
-          <div className="h-44 animate-pulse rounded-2xl border border-line/60 bg-surface-muted/50" key={placeholder} />
+          <div className="h-44 animate-pulse rounded-lg border border-line bg-surface-muted/50" key={placeholder} />
         ))}
       </div>
     );
@@ -57,12 +57,12 @@ export function EntityCardGrid({ entries, isLoading }: EntityCardGridProps) {
         const TypeIcon = entity.type === "business" ? Briefcase : House;
         return (
           <li
-            className="flex flex-col gap-4 rounded-2xl border border-line/80 bg-surface/90 p-5 shadow-sm transition hover:border-accent/50"
+            className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 shadow-sm transition hover:border-accent/50"
             key={entity.id}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="truncate font-serif text-xl leading-tight">{entity.name}</p>
+                <p className="truncate text-base font-semibold tracking-tight">{entity.name}</p>
                 <p className="mt-1 text-xs text-foreground/65">Ledger currency · {entity.currency}</p>
               </div>
               <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/12 text-accent">
@@ -77,7 +77,7 @@ export function EntityCardGrid({ entries, isLoading }: EntityCardGridProps) {
               </StatusPill>
             </div>
 
-            <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line/60 pt-4">
+            <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-4">
               <Button asChild ariaLabel={`Open ${entity.name}`} className="rounded-lg px-3 py-1.5">
                 <Link href={`/entity/${entity.id}`}>
                   Open

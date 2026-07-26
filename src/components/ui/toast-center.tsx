@@ -42,10 +42,10 @@ export function ToastCenter() {
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4">
       <div
-        className="pointer-events-auto flex w-full max-w-lg items-center gap-3 rounded-2xl border border-line/80 bg-surface/95 px-4 py-3 text-sm text-foreground shadow-[0_16px_38px_-26px_color-mix(in_oklab,var(--foreground)_60%,transparent)] backdrop-blur-sm"
+        className="pointer-events-auto flex w-full max-w-lg items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-foreground shadow-md"
         role="status"
       >
-        <CheckCircle2 aria-hidden className="size-5 shrink-0 text-accent" />
+        <CheckCircle2 aria-hidden className="size-5 shrink-0 text-accent-strong" />
         <p className="flex-1 font-medium">{toastMessage}</p>
         <Button
           ariaLabel="Dismiss notification"

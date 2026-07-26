@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.4.0] - 2026-07-26
+
+### Cosmetic rebuild
+
+- **Rebuilt the design tokens from the ground up.** Surfaces are now true neutral (`#FAFAFA`/`#FFFFFF` light, `#0B0E11`/`#14181D` dark) instead of blue-tinted, so the sky accent reads as intent rather than staining every panel. Added `--line-strong` and `--accent-soft`; retired the blue-cast greys.
+- **New primary action colour.** The CTA is a true light sky fill (`#38BDF8`) with dark navy text (`#062C42`) in both themes — 6.8:1, comfortably AA. The previous `#0B78B5`-with-white treatment is gone. Documented why the contrast is bought with the label rather than by darkening the brand.
+- **Split accent into fill vs. text roles.** `--accent` is now fill-only (2.1:1 on white — too faint for text or focus indicators); accent text, icons, and all 17 focus rings moved to `--accent-strong`.
+- **Removed the ambient parallax background system** (`GlobalParallaxBackground`, orb/grid layers, drift keyframes) and the staggered `reveal-up` entrance animations. Replaced per-component motion handling with a single global `prefers-reduced-motion` reset.
+- **Dropped the display serif.** Fraunces is removed; Manrope is now the only typeface, with hierarchy from weight and size across all 12 former `font-serif` call sites. Added a `.tabular-figures` utility for money columns.
+- **Rebuilt the header** as a flat, full-bleed sticky bar with a bottom hairline and inline text nav, replacing the floating rounded card with its italic serif motto and pill-shaped buttons.
+- **Rebuilt the `Button` component** with an intent-based variant system (`primary`/`secondary`/`ghost`/`danger`) and `sm`/`md`/`lg` sizes, removing the hand-rolled `primaryAction`/`actionButton` class strings that callers were passing around.
+- **Rewrote the marketing landing copy.** Cut the category-speak ("financial collaboration platform", "secure operating layer", "audit-ready operations") for plain descriptions of what the product does.
+- **Collapsed the sign-in page** from a two-column marketing-card-plus-form layout to a single centred column.
+- **Redesigned the brand mark.** Replaced the glossy gradient PNG — whose navy half disappeared on dark backgrounds — with a flat single-path SVG (`LogoMark`) using an `evenodd` bolt cutout and `currentColor`. Regenerated the full favicon/app-icon raster set from two SVG sources.
+- Normalised the radius scale (6px controls / 8px cards / 12px modals), swapped pill tabs for underline tabs, and replaced border+shadow doubling with single hairline borders.
+- Fixed a responsive bug where the header's "Sign In" and "New Entity" buttons leaked onto mobile alongside the hamburger: `hidden md:inline-flex` on a `Button` loses to its own base `inline-flex` because both are unvariated display utilities decided by Tailwind's source order, not class order.
+- Updated `UxStyle.md` to match: new palette, accent-contrast rule, single-typeface scale, shape/elevation scale, motion ban on decorative backgrounds, brand-mark sourcing, and a copy-voice section.
+
 ## [0.3.1] - 2026-07-06
 
 - Established the redesign foundation: semantic status design tokens (`positive`/`warning`/`critical` with soft tints in both themes), shared `StatCard`, `VarianceBar`, `EmptyState`, and `StatusPill` primitives, and a cached `formatCents`/`formatSignedCents` currency helper replacing per-component formatters.

@@ -39,7 +39,7 @@ export function EntityTypePicker({ defaultValue = "household" }: EntityTypePicke
           const Icon = choice.icon;
           return (
             <label
-              className="group relative flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface p-4 transition focus-within:ring-2 focus-within:ring-accent has-[:checked]:border-accent has-[:checked]:bg-accent/10"
+              className="group relative flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface p-4 transition focus-within:ring-2 focus-within:ring-accent-strong has-[:checked]:border-accent has-[:checked]:bg-accent/10"
               key={choice.value}
             >
               <input

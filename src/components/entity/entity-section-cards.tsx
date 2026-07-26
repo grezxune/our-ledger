@@ -50,7 +50,7 @@ export function EntitySectionCards({ entityId, role }: EntitySectionCardsProps) 
           <Button
             asChild
             ariaLabel={`Open ${shortcut.label.toLowerCase()} section`}
-            className="group flex items-start gap-3 rounded-2xl border border-line/80 bg-surface p-4 text-left transition hover:border-accent/60 hover:bg-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="group flex items-start gap-3 rounded-lg border border-line bg-surface p-4 text-left transition hover:border-accent/60 hover:bg-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
             key={shortcut.href}
             unstyled
           >

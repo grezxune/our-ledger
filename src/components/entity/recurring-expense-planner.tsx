@@ -59,7 +59,7 @@ export function RecurringExpensePlanner({
       <div className="mt-2 hidden md:block">
         <table className="w-full table-fixed text-sm">
           <tbody>
-            <tr className="border-t border-line/50 align-top">
+            <tr className="border-t border-line align-top">
               <td className={`${RECURRING_EXPENSE_WIDTHS.name} px-1 py-1.5`}>
                 <InputField
                   autoComplete="off"
@@ -152,7 +152,7 @@ export function RecurringExpensePlanner({
                 </div>
               </td>
             </tr>
-            <tr className="border-b border-line/50">
+            <tr className="border-b border-line">
               <td className="px-1 pb-1.5" colSpan={8}>
                 <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                   <InputField

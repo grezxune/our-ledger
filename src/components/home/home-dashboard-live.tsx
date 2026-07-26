@@ -90,7 +90,7 @@ export function HomeDashboardLive({ session }: HomeDashboardLiveProps) {
       <section aria-label="Your workspaces">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-serif text-2xl">Your Workspaces</h2>
+            <h2 className="text-lg font-semibold tracking-tight">Your Workspaces</h2>
             <p className="mt-1 text-sm text-foreground/70">
               Households and businesses you collaborate on, all in one place.
             </p>
@@ -107,7 +107,7 @@ export function HomeDashboardLive({ session }: HomeDashboardLiveProps) {
         <EntityCardGrid entries={entityEntries} isLoading={isWorkspaceLoading} />
       </section>
 
-      <Card className="bg-surface/70">
+      <Card className="bg-surface">
         <h2 className="text-xs font-semibold tracking-[0.14em] text-foreground/60 uppercase">Recent Activity</h2>
         <div className="mt-3">
           <AuditEventList emptyMessage="No audit events recorded yet." events={audits} />

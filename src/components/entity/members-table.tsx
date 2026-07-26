@@ -27,7 +27,7 @@ export function MembersTable({ members, isOwner }: MembersTableProps) {
     <>
       <table className="w-full text-left text-sm">
         <thead>
-          <tr className="border-b border-line/80 text-xs tracking-[0.08em] text-foreground/60 uppercase">
+          <tr className="border-b border-line text-xs tracking-[0.08em] text-foreground/60 uppercase">
             <th className="py-2 pr-3 font-semibold" scope="col">
               Member
             </th>

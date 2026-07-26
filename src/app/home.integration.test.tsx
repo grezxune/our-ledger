@@ -30,7 +30,7 @@ describe("app shell", () => {
       </AppShell>,
     );
 
-    expect(html).toContain("Create Entity");
+    expect(html).toContain("New Entity");
     expect(html).toContain("Audits");
     expect(html).toContain("Admin");
     expect(html).toContain("Account menu");
@@ -49,7 +49,7 @@ describe("app shell", () => {
 
     expect(html).toContain("Home");
     expect(html).toContain("Sign In");
-    expect(html).not.toContain("Create Entity");
+    expect(html).not.toContain("New Entity");
     expect(html).not.toContain("Audits");
     expect(html).not.toContain("Admin Storage");
     expect(html).not.toContain("Sign Out");
@@ -58,8 +58,8 @@ describe("app shell", () => {
   it("keeps public marketing focused on manual monthly reporting", () => {
     const html = renderToStaticMarkup(<MarketingLanding />);
 
-    expect(html).toContain("Monthly Movement Reports");
-    expect(html).toContain("expected expenses");
+    expect(html).toContain("monthly report");
+    expect(html).toContain("balances");
     const removedVendorPattern = new RegExp(["pl", "aid", "|", "str", "ipe"].join(""), "i");
     expect(html).not.toMatch(removedVendorPattern);
   });

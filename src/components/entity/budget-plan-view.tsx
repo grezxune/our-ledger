@@ -119,7 +119,7 @@ export function BudgetPlanView({
 
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-serif text-xl">Expected expenses</h3>
+          <h3 className="text-base font-semibold tracking-tight">Expected expenses</h3>
           <p className="text-sm text-foreground/75">
             {activeBudget.recurringExpenses.length}{" "}
             {activeBudget.recurringExpenses.length === 1 ? "expense" : "expenses"}
@@ -156,7 +156,7 @@ export function BudgetPlanView({
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {expenseByAccount.map((account) => (
               <li
-                className="flex items-center justify-between rounded-xl border border-line/70 px-3 py-2"
+                className="flex items-center justify-between rounded-xl border border-line px-3 py-2"
                 key={account.accountId ?? "unassigned"}
               >
                 <span className="min-w-0 truncate">

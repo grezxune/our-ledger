@@ -1,17 +1,11 @@
 import type { Metadata } from "next";
-import { Fraunces, Manrope } from "next/font/google";
+import { Manrope } from "next/font/google";
 import { ConvexAuthProvider } from "@/components/layout/convex-auth-provider";
-import { GlobalParallaxBackground } from "@/components/layout/global-parallax-background";
 import "./globals.css";
 
 const manrope = Manrope({
   subsets: ["latin"],
   variable: "--font-manrope",
-});
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-fraunces",
 });
 
 export const metadata: Metadata = {
@@ -39,13 +33,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${manrope.variable} ${fraunces.variable} relative isolate bg-background text-foreground antialiased`}
+        className={`${manrope.variable} font-sans bg-background text-foreground antialiased`}
         suppressHydrationWarning
       >
-        <GlobalParallaxBackground />
-        <ConvexAuthProvider>
-          <div className="relative z-10">{children}</div>
-        </ConvexAuthProvider>
+        <ConvexAuthProvider>{children}</ConvexAuthProvider>
       </body>
     </html>
   );

@@ -61,14 +61,14 @@ export function CreateEntityLive({ session }: CreateEntityLiveProps) {
   return (
     <AppShell session={session}>
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-        <div className="reveal-up">
-          <h1 className="font-serif text-3xl leading-tight">Create a shared space</h1>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Create a shared space</h1>
           <p className="mt-2 text-sm text-foreground/70">
             Set up a household or business entity. We&apos;ll start a working budget for you
             automatically so you can begin planning right away.
           </p>
         </div>
-        <Card className="reveal-up reveal-delay-1">
+        <Card>
           <form action={handleCreate} className="grid gap-4 sm:grid-cols-2">
             <EntityTypePicker />
             <EntityProfileFields />

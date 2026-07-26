@@ -11,23 +11,21 @@ interface StatCardProps {
 }
 
 /**
- * Compact key-figure card for dashboards and report summaries.
- * Value uses the serif display face per the UX style guide.
+ * Compact key-figure tile for dashboards and report summaries.
+ * Figures render with tabular numerals so columns of money stay aligned.
  */
 export function StatCard({ label, value, hint, delta, icon, className }: StatCardProps) {
   return (
-    <div
-      className={`flex flex-col gap-2 rounded-2xl border border-line/80 bg-surface/90 p-5 shadow-sm ${className || ""}`}
-    >
+    <div className={`flex flex-col gap-3 rounded-lg border border-line bg-surface p-5 ${className || ""}`}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold tracking-wide text-foreground/60 uppercase">{label}</p>
-        {icon ? <span aria-hidden className="text-accent">{icon}</span> : null}
+        <p className="text-sm font-medium text-foreground/60">{label}</p>
+        {icon ? <span aria-hidden className="text-foreground/35">{icon}</span> : null}
       </div>
-      <p className="font-serif text-3xl leading-tight">{value}</p>
+      <p className="tabular-figures text-2xl font-semibold tracking-tight">{value}</p>
       {delta || hint ? (
         <div className="flex flex-wrap items-center gap-2">
           {delta ? <StatusPill tone={delta.tone}>{delta.text}</StatusPill> : null}
-          {hint ? <p className="text-xs text-foreground/60">{hint}</p> : null}
+          {hint ? <p className="text-xs text-foreground/55">{hint}</p> : null}
         </div>
       ) : null}
     </div>

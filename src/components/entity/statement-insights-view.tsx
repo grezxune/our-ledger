@@ -26,7 +26,7 @@ function CategoryRow({ insight, currency }: { insight: CategoryInsight; currency
   const style = STATUS_STYLES[insight.status];
   const overBy = insight.varianceCents > 0 ? insight.varianceCents : 0;
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-line/60 py-2 last:border-0">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-line py-2 last:border-0">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <span className="truncate font-medium">{insight.category}</span>
@@ -147,7 +147,7 @@ export function StatementInsightsView({ data, currency }: StatementInsightsViewP
         <div className="max-h-[28rem] overflow-y-auto">
           {data.transactions.map((transaction) => (
             <div
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-line/60 py-2 text-sm last:border-0"
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-line py-2 text-sm last:border-0"
               key={transaction.id}
             >
               {transaction.direction === "credit" ? (

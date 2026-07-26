@@ -108,7 +108,7 @@ export function MonthlyOneOffExpenseEntries({
       <div className="mt-1 hidden md:block">
         <table className="w-full table-fixed text-sm">
           <tbody>
-            <tr className="border-t border-line/50 align-top">
+            <tr className="border-t border-line align-top">
               <td className="w-[36%] px-1 py-1.5">
                 <InputField autoComplete="off" className={INLINE_INPUT_CLASS} cornerStyle="none" form={FORM_ID} label="Expense" labelHidden name="name" placeholder="Unexpected repair" required />
               </td>
@@ -126,7 +126,7 @@ export function MonthlyOneOffExpenseEntries({
                 </div>
               </td>
             </tr>
-            <tr className="border-b border-line/50">
+            <tr className="border-b border-line">
               <td className="px-1 pb-1.5" colSpan={4}>
                 <InputField autoComplete="off" className={`${INLINE_INPUT_CLASS} text-xs`} cornerStyle="none" form={FORM_ID} label="Notes" labelHidden name="notes" placeholder="Notes (optional)" />
               </td>

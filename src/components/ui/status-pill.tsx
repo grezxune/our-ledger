@@ -9,8 +9,8 @@ interface StatusPillProps {
 }
 
 const toneStyles: Record<StatusPillTone, string> = {
-  neutral: "bg-surface-muted text-foreground/80",
-  accent: "bg-accent/15 text-accent-strong",
+  neutral: "bg-surface-muted text-foreground/70",
+  accent: "bg-accent-soft text-accent-strong",
   positive: "bg-positive-soft text-positive",
   warning: "bg-warning-soft text-warning",
   critical: "bg-critical-soft text-critical",
@@ -23,7 +23,7 @@ const toneStyles: Record<StatusPillTone, string> = {
 export function StatusPill({ tone = "neutral", children, className }: StatusPillProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${toneStyles[tone]} ${className || ""}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${toneStyles[tone]} ${className || ""}`}
     >
       {children}
     </span>

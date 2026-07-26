@@ -173,7 +173,7 @@ export function EntityNav({ entityId, role, entityName }: EntityNavProps) {
               <Tooltip content="Close section menu">
                 <Button
                   aria-label="Close entity section menu"
-                  className="inline-flex size-8 items-center justify-center rounded-md text-foreground/75 transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="inline-flex size-8 items-center justify-center rounded-md text-foreground/75 transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
                   iconOnly
                   onClick={() => setIsMobileMenuOpen(false)}
                   type="button"

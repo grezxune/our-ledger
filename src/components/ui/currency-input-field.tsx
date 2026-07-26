@@ -65,7 +65,7 @@ export function CurrencyInputField({
       <span className={labelHidden ? "sr-only" : "font-medium"}>{label}</span>
       <input
         {...props}
-        className={`${cornersClass} border border-line bg-surface px-3 py-2 text-sm outline-none ring-accent focus:ring-2 ${className || ""}`}
+        className={`${cornersClass} border border-line bg-surface px-3 py-2 text-sm outline-none ring-accent-strong focus:ring-2 ${className || ""}`}
         defaultValue={undefined}
         ref={inputRef}
         inputMode={inputMode || "decimal"}

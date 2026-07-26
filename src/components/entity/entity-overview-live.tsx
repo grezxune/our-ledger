@@ -66,7 +66,7 @@ export function EntityOverviewLive({ session, entityId }: EntityOverviewLiveProp
     <EntityShell entity={entity} membership={membership} session={session}>
       <section aria-label="Budget summary" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-serif text-2xl">This Month at a Glance</h2>
+          <h2 className="text-lg font-semibold tracking-tight">This Month at a Glance</h2>
           <div className="flex flex-wrap gap-2">
             <Button asChild ariaLabel="Open monthly report section">
               <Link href={`/entity/${entityId}/report`}>

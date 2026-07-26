@@ -44,14 +44,14 @@ export function PendingInvitationsBanner({
   return (
     <section
       aria-label="Pending invitations"
-      className="reveal-up rounded-3xl border border-accent/50 bg-accent/10 p-5 shadow-sm sm:p-6"
+      className="rounded-lg border border-accent/40 bg-accent-soft p-5 sm:p-6"
     >
       <div className="flex items-start gap-3">
         <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent-strong">
           <MailOpen className="size-5" />
         </span>
         <div>
-          <h2 className="font-serif text-2xl leading-tight">
+          <h2 className="text-lg font-semibold tracking-tight">
             {invites.length === 1 ? "You have a pending invitation" : `You have ${invites.length} pending invitations`}
           </h2>
           <p className="mt-1 text-sm text-foreground/75">
@@ -66,7 +66,7 @@ export function PendingInvitationsBanner({
           const busyAction = isBusy ? pendingInvite?.action : null;
           return (
             <li
-              className="flex flex-col gap-3 rounded-2xl border border-line/80 bg-surface/90 p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
               key={invite.id}
             >
               <div className="min-w-0">

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Our Ledger">
+  <title>Our Ledger</title>
+  <!-- Tile variant for home-screen/app icons: sky field, white shield knockout. -->
+  <rect width="64" height="64" rx="14" fill="#38bdf8" />
+  <path
+    fill="#ffffff"
+    fill-rule="evenodd"
+    d="M32 9.5 50.5 16.2v14.1c0 11.1-7.6 19-18.5 23.8-10.9-4.8-18.5-12.7-18.5-23.8V16.2L32 9.5Zm3.5 10.2L23 35h7.3l-1.7 12.1L41 31.8h-7.3l1.8-12.1Z"
+  />
+</svg>

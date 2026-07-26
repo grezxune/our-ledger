@@ -239,7 +239,7 @@ export function SelectField({
           aria-expanded={isOpen}
           aria-haspopup="listbox"
           aria-label={`Select ${label}`}
-          className={`flex w-full items-center justify-start overflow-hidden ${cornersClass} border border-line bg-surface px-3 py-2 pr-11 text-left text-sm outline-none ring-accent transition focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-70 ${className || ""}`}
+          className={`flex w-full items-center justify-start overflow-hidden ${cornersClass} border border-line bg-surface px-3 py-2 pr-11 text-left text-sm outline-none ring-accent-strong transition focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-70 ${className || ""}`}
           disabled={disabled || options.length === 0}
           id={buttonId}
           onClick={() => {
@@ -275,7 +275,7 @@ export function SelectField({
                   <li
                     className={
                       isAddSelectActionOption(option) && index === firstAddOptionIndex && firstAddOptionIndex > 0
-                        ? "mt-1 border-t border-line/70 pt-2"
+                        ? "mt-1 border-t border-line pt-2"
                         : ""
                     }
                     key={option.value}

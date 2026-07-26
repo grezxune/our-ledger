@@ -61,7 +61,7 @@ export function MonthlyBudgetSnapshot({
         {snapshot.suggestedTransfers.length > 0 ? (
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {snapshot.suggestedTransfers.map((transfer) => (
-              <li className="rounded-xl border border-line/70 px-3 py-2" key={transfer.purpose}>
+              <li className="rounded-xl border border-line px-3 py-2" key={transfer.purpose}>
                 <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">{transfer.label}</p>
                 <p className="mt-1 font-semibold tabular-nums">{formatCents(transfer.amountCents, currency)}</p>
               </li>

@@ -31,11 +31,11 @@ export function UserAvatarMenu({ email, image, name }: UserAvatarMenuProps) {
     <details className="group relative">
       <summary
         aria-label="Account menu"
-        className="inline-flex list-none cursor-pointer items-center rounded-full p-0 transition focus:outline-none focus:ring-2 focus:ring-accent [&::-webkit-details-marker]:hidden [&::marker]:hidden"
+        className="inline-flex list-none cursor-pointer items-center rounded-full p-0 transition focus:outline-none focus:ring-2 focus:ring-accent-strong [&::-webkit-details-marker]:hidden [&::marker]:hidden"
         title="Open account menu"
       >
         <span
-          className="inline-flex size-8 items-center justify-center overflow-hidden rounded-full bg-accent/15 text-xs font-semibold text-accent-strong"
+          className="inline-flex size-8 items-center justify-center overflow-hidden rounded-full border border-line bg-accent-soft text-xs font-semibold text-accent-strong"
           style={
             image
               ? {
@@ -51,18 +51,18 @@ export function UserAvatarMenu({ email, image, name }: UserAvatarMenuProps) {
         </span>
       </summary>
 
-      <div className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-line bg-surface p-2 shadow-lg">
-        <div className="rounded-lg px-2 py-2 text-xs text-foreground/70">
-          <p className="font-medium text-foreground">{name || "Signed in"}</p>
-          <p className="truncate">{email || "Unknown account"}</p>
+      <div className="absolute right-0 z-20 mt-2 w-60 rounded-lg border border-line bg-surface p-1.5 shadow-md">
+        <div className="px-2.5 py-2">
+          <p className="truncate text-sm font-medium text-foreground">{name || "Signed in"}</p>
+          <p className="truncate text-xs text-foreground/60">{email || "Unknown account"}</p>
         </div>
-        <div aria-hidden className="my-1 border-t border-line/70" />
+        <div aria-hidden className="my-1 border-t border-line" />
         <Link
           aria-label="Sign out"
-          className="inline-flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm transition hover:bg-surface-muted/50"
+          className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground/75 transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           href="/api/auth/signout?callbackUrl=/"
         >
-          <LogOut aria-hidden className="size-4" />
+          <LogOut aria-hidden className="size-4 text-foreground/45" />
           Sign Out
         </Link>
       </div>

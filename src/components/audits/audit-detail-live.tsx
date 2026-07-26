@@ -47,7 +47,7 @@ export function AuditDetailLive({ session, auditEventId }: AuditDetailLiveProps)
         {!audit ? (
           <p className="mt-4 text-sm text-foreground/75">Loading audit event...</p>
         ) : (
-          <div className="mt-4 rounded-xl border border-line/80 bg-surface p-4 text-sm">
+          <div className="mt-4 rounded-xl border border-line bg-surface p-4 text-sm">
             <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">Action</p>
             <p className="mt-1 text-lg font-semibold">{toAuditActionLabel(audit.action)}</p>
             <p className="mt-2 text-foreground/80">

@@ -14,29 +14,55 @@
 - Use industry-standard patterns for architecture, development, and style decisions.
 
 ## Color Direction
-- Accent: `#0EA5E9`
-- Accent dark: `#0284C7`
-- Primary action fill (buttons): `#0B78B5`
-- Primary action hover: `#075985`
-- Primary action text: `#F8FCFF`
-- Surface light: `#F7FBFF`
-- Surface dark: `#14253A`
-- Text light mode: `#16324A`
-- Text dark mode: `#F0F7FF`
+Neutral-first: roughly 90% neutral surfaces, 8% sky accent, 2% semantic status. Surfaces
+are true neutral (never blue-tinted) so the sky accent reads as intent, not decoration.
+
+Light theme:
+- Background: `#FAFAFA` · Surface: `#FFFFFF` · Surface muted: `#F3F4F6`
+- Line: `#E5E7EB` · Line strong: `#D1D5DB`
+- Text: `#111827`
+
+Dark theme:
+- Background: `#0B0E11` · Surface: `#14181D` · Surface muted: `#1C2127`
+- Line: `#262C33` · Line strong: `#3A424B`
+- Text: `#E6E9ED`
+
+Sky accent (both themes):
+- Accent fill/tint: `#38BDF8` · Accent soft: `#E0F2FE` light / `#0C2A3D` dark
+- Accent strong (accent *text*, icons, focus rings): `#0369A1` light / `#7DD3FC` dark
 
 ## Primary Button Rule
-- Do not pair light-blue fills with white text for primary CTA buttons.
-- All filled primary buttons must use the `action-primary` token pair (`#0B78B5` default, `#075985` hover) with `#F8FCFF` text.
-- Any future palette change for primary CTA buttons must preserve WCAG 2.2 AA contrast in both light and dark themes.
+- The primary CTA is a light sky fill (`#38BDF8`) with dark navy text (`#062C42`) in
+  **both** themes — 6.8:1, comfortably AA. Hover deepens to `#0EA5E9` on light and lifts
+  to `#7DD3FC` on dark.
+- Never pair a light-blue fill with **white** text (`#38BDF8` on white text is 1.9:1).
+  Contrast on a light accent must be bought with a dark label, not by darkening the brand.
+- Any future palette change for primary CTAs must preserve WCAG 2.2 AA in both themes.
+
+## Accent Contrast Rule
+- `--accent` is a *fill* token. It is too light to serve as text or as a focus indicator on
+  light surfaces (2.1:1 on white).
+- Accent text, accent icons, and all focus rings must use `--accent-strong`, which clears
+  AA for small text in both themes. Focus rings use `ring-accent-strong`, never `ring-accent`.
 
 ## Button Component Rule
 - All button-like actions and links must use the shared `Button` component (`src/components/ui/button.tsx`).
+- Variants map to intent: `primary` (the one main action per view), `secondary` (neutral,
+  bordered), `ghost` (quiet/tertiary), `danger` (destructive). Sizes are `sm`/`md`/`lg`.
+- Prefer `variant` and `size` props over passing layout-changing utility classes.
+- Do not pass responsive **display** utilities (`hidden md:inline-flex`) via `className`:
+  `Button` already sets `inline-flex`, both are unvariated display utilities, and Tailwind's
+  source order — not class order — decides the winner. Wrap the button in a
+  `<div className="hidden md:flex">` instead.
 - Use `asChild` on `Button` when the action is navigation (`Link`/anchor) so visual treatment stays centralized.
 - Tab navigation is the explicit exception: tabs must use the shared `TabNav` component (`src/components/ui/tab-nav.tsx`), not `Button`.
 - Raw `<button>` usage is allowed only for low-level UI primitives where structural behavior is required (for example listbox options, combobox triggers, or menu-item internals).
 
 ## Tab Navigation Rule
 - All tab bars and stacked tab menus must use the shared `TabNav` component (`src/components/ui/tab-nav.tsx`).
+- The `bar` layout is an underline tab set: a shared bottom hairline with a 2px accent rail
+  under the active tab. Not pills, and not a capsule-in-a-capsule.
+- The `list` layout is a stacked menu using a muted fill for the active item.
 - Do not render tabs as nested button surfaces; tab styling must come from `TabNav` item states.
 - Active tab state must always be route-aware and exposed via `aria-current="page"`.
 
@@ -57,20 +83,42 @@
 - All money rendering goes through `formatCents` / `formatSignedCents` (`src/lib/format/currency.ts`); do not instantiate `Intl.NumberFormat` in feature components.
 
 ## Typography
-- Sans: Manrope (UI, labels, data displays)
-- Serif: Fraunces (headlines, key value statements)
+- One typeface: **Manrope**. Hierarchy comes from weight and size, never from a second face.
+  Do not reintroduce a display serif — `font-serif` has no token behind it and will fall back
+  to the browser's Georgia stack.
+- Scale: page title `text-2xl` semibold · section heading `text-lg` semibold ·
+  panel heading `text-base` semibold · body `text-sm` · meta `text-xs`.
+- Headings carry `tracking-tight`; body text stays at normal tracking.
+- Form inputs render `text-base` on mobile and `sm:text-sm` on desktop, so iOS never
+  auto-zooms on focus while dense desktop tables stay compact.
+- Money and figure columns use the `.tabular-figures` utility so digits align.
+
+## Shape & Elevation
+- Radius scale: `rounded-md` (6px) for controls — buttons, inputs, menu items;
+  `rounded-lg` (8px) for cards and panels; `rounded-xl` (12px) for modals.
+  Fully-round (`rounded-full`) is reserved for avatars and status pills.
+- Surfaces use a single hairline border **or** a shadow, never both. Cards default to
+  `border border-line` with no shadow; only floating layers (menus, toasts, modals) get one.
+- Shadows stay subtle: `shadow-sm` for raised controls, `shadow-md` for floating layers.
 
 ## Spacing & Layout
+- Spacing follows an 8px grid (`gap-2`/`p-4`/`gap-6`/`p-8`).
 - Prioritize breathing room around balances and decisions.
 - Use cards and sectioning for cognitive chunking.
 - Keep entity switcher and role indicators visible at key decision points.
 - No horizontal page overflow. Root layout must enforce `overflow-x: hidden`.
+- The app frame is a full-bleed sticky header over a `max-w-6xl` content column. The header
+  is a flat bar with a bottom hairline — not a floating rounded card.
 - For planned financial line items (for example planned income and recurring planned expenses), default to compact tables with dense row spacing instead of card-per-row layouts.
 
 ## Motion
-- Subtle, meaning-driven transitions only.
-- Use motion to indicate state change (saved, synced, alerted), not decoration.
-- Use one shared ambient parallax background system across all routes so visual depth stays consistent throughout the product.
+- Subtle, meaning-driven transitions only — `transition-colors` on interactive states.
+- Use motion to indicate state change (saved, synced, alerted), never decoration.
+- No ambient/decorative background systems: no parallax layers, floating orbs, animated
+  gradient meshes, or staggered entrance reveals on page content. They read as templated
+  and add nothing to a finance tool.
+- `globals.css` ships a global `prefers-reduced-motion` reset; honour it rather than
+  hand-rolling per-component reduced-motion handling.
 
 ## Icon Actions
 - Standalone icon actions (icon-only controls) must use transparent backgrounds and no border by default.
@@ -122,6 +170,24 @@
 - Prefer familiar control patterns (e.g., provider buttons, form labels, error placement) to reduce user friction.
 - Visual quality should feel intentional on desktop and mobile, not prototype-like.
 - Primary header desktop navigation must only render when there is enough horizontal room for all items (use a high breakpoint with mobile drawer fallback rather than cramped tabs).
+
+## Brand Mark
+- The shield mark is `LogoMark` (`src/components/ui/logo-mark.tsx`): one flat `evenodd` path
+  with the bolt as a true cutout, tinted from `currentColor`. Use it inline rather than
+  referencing a raster logo, so it stays crisp and adapts to the active theme.
+- Source assets: `public/branding/our-ledger-mark.svg` (transparent mark, for favicons) and
+  `public/branding/our-ledger-app-icon.svg` (sky tile with white shield, for home-screen icons).
+  Regenerate the PNG/ICO raster set from these SVGs — never hand-edit the rasters.
+- No gradients in the mark. A flat fill keeps it legible at 16px and on any background.
+
+## Copy Voice
+- Write plainly about money. Short sentences, concrete nouns, active voice.
+- Say what the product does, not what category it belongs to. "See what to move" beats
+  "financial collaboration platform".
+- Banned register: "operating layer", "audit-ready posture", "financial-grade", "unifies",
+  "governance", "seamless", and any noun-stack that could describe a different product.
+- Headings are sentence case. Prefer a verb: "Plan the month", not "Monthly Planning Module".
+- If a sentence would survive being pasted into an unrelated SaaS landing page, rewrite it.
 
 ## Open Brand Questions
 - Should household and business entities use visual differentiation (badges/colors) or one neutral system?

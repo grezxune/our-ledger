@@ -23,8 +23,8 @@ interface TabNavProps {
 function navClass(layout: TabLayout, className?: string): string {
   return [
     layout === "bar"
-      ? "inline-flex items-center gap-1 rounded-full border border-line/80 bg-background/70 p-1"
-      : "flex flex-col gap-2",
+      ? "flex items-center gap-6 overflow-x-auto border-b border-line"
+      : "flex flex-col gap-0.5",
     className || "",
   ]
     .filter(Boolean)
@@ -33,24 +33,25 @@ function navClass(layout: TabLayout, className?: string): string {
 
 function tabClass(layout: TabLayout, isActive: boolean): string {
   const base =
-    "inline-flex items-center gap-2 whitespace-nowrap text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+    "inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong";
 
+  // Underline tabs: the active rail sits on the shared bottom border.
   if (layout === "bar") {
     return [
       base,
-      "rounded-full px-3 py-2 font-medium",
+      "-mb-px shrink-0 border-b-2 px-1 py-3",
       isActive
-        ? "bg-surface text-foreground shadow-[0_10px_24px_-18px_color-mix(in_oklab,var(--foreground)_55%,transparent)]"
-        : "text-foreground/75 hover:bg-surface/70 hover:text-foreground",
+        ? "border-accent text-foreground"
+        : "border-transparent text-foreground/55 hover:border-line-strong hover:text-foreground",
     ].join(" ");
   }
 
   return [
     base,
-    "rounded-xl border px-3 py-2",
+    "rounded-md px-3 py-2",
     isActive
-      ? "border-accent/70 bg-accent/15 text-foreground"
-      : "border-line/70 bg-surface/70 text-foreground/85 hover:border-line hover:bg-foreground/5 hover:text-foreground",
+      ? "bg-surface-muted text-foreground"
+      : "text-foreground/60 hover:bg-surface-muted hover:text-foreground",
   ].join(" ");
 }
 

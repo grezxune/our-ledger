@@ -8,7 +8,8 @@ describe("sign in form", () => {
 
     expect(html).toContain("Continue with Google");
     expect(html).toContain('aria-label="Continue with Google sign in"');
-    expect(html).toContain("text-[#1f1f1f]");
+    // Google brand mark must render alongside the CTA label.
+    expect(html).toContain("#4285F4");
     expect(html).toContain("Developer access");
     expect(html).toContain("Dev Passphrase");
   });

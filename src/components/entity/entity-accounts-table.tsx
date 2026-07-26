@@ -44,7 +44,7 @@ export function EntityAccountsTable({ accounts, onEdit, onDelete }: EntityAccoun
     <>
       <table className="hidden w-full border-collapse text-sm md:table">
         <thead>
-          <tr className="border-b border-line/80 text-left text-xs font-semibold tracking-wide text-foreground/60">
+          <tr className="border-b border-line text-left text-xs font-semibold tracking-wide text-foreground/60">
             <th className="py-2 pr-3 font-semibold uppercase">Account</th>
             <th className="py-2 pr-3 font-semibold uppercase">Institution</th>
             <th className="py-2 pr-3 font-semibold">
@@ -69,7 +69,7 @@ export function EntityAccountsTable({ accounts, onEdit, onDelete }: EntityAccoun
         </thead>
         <tbody>
           {accounts.map((account) => (
-            <tr className="border-b border-line/40" key={account.id}>
+            <tr className="border-b border-line" key={account.id}>
               <td className="py-2 pr-3 font-medium text-foreground">{account.name}</td>
               <td className="py-2 pr-3 text-foreground/75">{account.institutionName || "—"}</td>
               <td className="py-2 pr-3">

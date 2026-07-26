@@ -72,7 +72,7 @@ export function PlannedIncomeSources({
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-serif text-xl">Income sources</h3>
+        <h3 className="text-base font-semibold tracking-tight">Income sources</h3>
         <p className="text-sm text-foreground/75">
           {incomeSources.length} {incomeSources.length === 1 ? "source" : "sources"}
         </p>
@@ -145,7 +145,7 @@ export function PlannedIncomeSources({
                 value={formatIncomeCurrency(totalMonthlyIncomeCents, currency)}
               />
             ) : null}
-            <tr className="border-t border-line/50 align-top">
+            <tr className="border-t border-line align-top">
               <td className="px-1 py-1.5">
                 <InputField autoComplete="off" className={INLINE_INPUT_CLASS} cornerStyle="none" form="add-income-source-form" id={desktopNameInputId} label="Income source name" labelHidden name="name" placeholder="Source name" required />
               </td>
@@ -164,7 +164,7 @@ export function PlannedIncomeSources({
                 </div>
               </td>
             </tr>
-            <tr className="border-b border-line/50">
+            <tr className="border-b border-line">
               <td className="px-1 pb-1.5" colSpan={5}>
                 <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                   <InputField autoComplete="off" className={`${INLINE_INPUT_CLASS} text-xs`} cornerStyle="none" form="add-income-source-form" label="Income source notes" labelHidden name="notes" placeholder="Notes (optional)" />

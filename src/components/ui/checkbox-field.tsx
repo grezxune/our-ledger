@@ -30,7 +30,7 @@ export function CheckboxField({
   const indicatorClasses = [
     "flex size-4 shrink-0 items-center justify-center rounded border border-line bg-surface text-transparent transition",
     "peer-checked:border-accent peer-checked:bg-accent peer-checked:text-action-primary-foreground",
-    "peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-disabled:opacity-70",
+    "peer-focus-visible:ring-2 peer-focus-visible:ring-accent-strong peer-disabled:opacity-70",
     indicatorClassName || "",
   ]
     .filter(Boolean)

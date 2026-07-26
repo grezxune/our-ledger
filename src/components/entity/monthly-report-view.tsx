@@ -76,7 +76,7 @@ export function MonthlyReportView({
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-serif text-2xl">Monthly report</h2>
+            <h2 className="text-lg font-semibold tracking-tight">Monthly report</h2>
             <p className="mt-1 text-sm text-foreground/75">
               How {formatMonthLabel(month)} compares to your plan.
             </p>

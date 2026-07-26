@@ -8,11 +8,13 @@ import {
 } from "react";
 import { Tooltip } from "@/components/ui/tooltip";
 
-type ButtonVariant = "primary" | "secondary" | "danger";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children?: ReactNode;
   variant?: ButtonVariant;
+  size?: ButtonSize;
   startIcon?: ReactNode;
   endIcon?: ReactNode;
   iconOnly?: boolean;
@@ -22,12 +24,48 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   ariaLabel?: string;
 }
 
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+/** Filled/bordered treatments for standard text buttons. */
+const VARIANT_STYLES: Record<ButtonVariant, string> = {
+  primary: "bg-action-primary text-action-primary-foreground hover:bg-action-primary-hover shadow-sm",
+  secondary: "border border-line-strong bg-surface text-foreground hover:bg-surface-muted",
+  ghost: "text-foreground/70 hover:bg-surface-muted hover:text-foreground",
+  danger: "bg-critical text-white hover:brightness-90 shadow-sm",
+};
+
+/** Transparent treatments for standalone icon controls, per UxStyle icon rules. */
+const ICON_STYLES: Record<ButtonVariant, string> = {
+  primary: "text-accent-strong hover:bg-accent-soft",
+  secondary: "text-foreground/60 hover:bg-surface-muted hover:text-foreground",
+  ghost: "text-foreground/60 hover:bg-surface-muted hover:text-foreground",
+  danger: "text-critical hover:bg-critical-soft",
+};
+
+const SIZE_STYLES: Record<ButtonSize, string> = {
+  sm: "h-8 gap-1.5 px-3 text-sm",
+  md: "h-9 gap-2 px-4 text-sm",
+  lg: "h-11 gap-2 px-6 text-base",
+};
+
+const ICON_SIZE_STYLES: Record<ButtonSize, string> = {
+  sm: "size-8",
+  md: "size-9",
+  lg: "size-11",
+};
+
 /**
- * Shared button component with small variant system.
+ * Shared button component covering every text and icon action in the app.
+ *
+ * Variants map to intent (primary action, neutral action, quiet action, destructive).
+ * Icon-only controls render transparent with a hover wash so they never read as
+ * a second competing filled button.
  */
 export function Button({
   children,
   variant = "primary",
+  size = "md",
   className,
   startIcon,
   endIcon,
@@ -39,17 +77,6 @@ export function Button({
   "aria-label": ariaLabelProp,
   ...props
 }: ButtonProps) {
-  const filledStyles = {
-    primary: "bg-action-primary text-action-primary-foreground hover:bg-action-primary-hover",
-    secondary: "bg-surface-muted text-foreground hover:bg-surface-muted/80",
-    danger: "bg-red-600 text-white hover:bg-red-700",
-  };
-  const iconStyles = {
-    primary: "text-accent hover:text-accent-strong",
-    secondary: "text-foreground/75 hover:text-foreground",
-    danger: "text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300",
-  };
-
   const content = (
     <>
       {startIcon ? <span aria-hidden>{startIcon}</span> : null}
@@ -57,13 +84,14 @@ export function Button({
       {endIcon ? <span aria-hidden>{endIcon}</span> : null}
     </>
   );
+
+  const base = iconOnly
+    ? `inline-flex ${ICON_SIZE_STYLES[size]} shrink-0 items-center justify-center rounded-md transition-colors ${FOCUS_RING} disabled:pointer-events-none disabled:opacity-45`
+    : `inline-flex items-center justify-center rounded-md ${SIZE_STYLES[size]} font-medium transition-colors ${FOCUS_RING} disabled:pointer-events-none disabled:opacity-50`;
+
   const buttonClass = [
-    unstyled
-      ? ""
-      : iconOnly
-        ? "inline-flex size-9 items-center justify-center rounded-md text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-45"
-        : "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-70",
-    unstyled ? "" : iconOnly ? iconStyles[variant] : filledStyles[variant],
+    unstyled ? "" : base,
+    unstyled ? "" : iconOnly ? ICON_STYLES[variant] : VARIANT_STYLES[variant],
     className || "",
   ]
     .filter(Boolean)

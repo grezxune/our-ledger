@@ -9,11 +9,11 @@ import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
  * square corners, no background block, bottom-border-only focus.
  */
 export const INLINE_INPUT_CLASS =
-  "h-8 border-0 border-b border-line/60 bg-transparent px-0 py-0 leading-5 ring-0 focus:border-b-accent focus:ring-0 focus-visible:ring-0";
+  "h-8 border-0 border-b border-line bg-transparent px-0 py-0 leading-5 ring-0 focus:border-b-accent focus:ring-0 focus-visible:ring-0";
 
 /** Inline select variant of {@link INLINE_INPUT_CLASS}. */
 export const INLINE_SELECT_CLASS =
-  "flex h-8 items-center border-0 border-b border-line/60 bg-transparent px-0 py-0 pr-7 leading-5 ring-0 focus:border-b-accent focus:ring-0 focus-visible:ring-0";
+  "flex h-8 items-center border-0 border-b border-line bg-transparent px-0 py-0 pr-7 leading-5 ring-0 focus:border-b-accent focus:ring-0 focus-visible:ring-0";
 
 export interface PlanningColumn {
   label: string;
@@ -29,7 +29,7 @@ export interface PlanningColumn {
 export function PlanningTableHead({ columns }: { columns: PlanningColumn[] }) {
   return (
     <thead>
-      <tr className="border-b border-line/60 text-left text-xs uppercase tracking-[0.08em] text-foreground/70">
+      <tr className="border-b border-line text-left text-xs uppercase tracking-[0.08em] text-foreground/70">
         {columns.map((column) => (
           <th
             className={[
@@ -120,10 +120,10 @@ interface PlanningSectionProps {
  */
 export function PlanningSection({ title, description, aside, children }: PlanningSectionProps) {
   return (
-    <section className="rounded-xl border border-line bg-surface/60 p-4">
+    <section className="rounded-xl border border-line bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="font-serif text-lg">{title}</h4>
+          <h4 className="text-sm font-semibold tracking-tight">{title}</h4>
           <p className="text-xs text-foreground/70">{description}</p>
         </div>
         {aside}
@@ -147,7 +147,7 @@ interface PlanningTotalRowProps {
  */
 export function PlanningTotalRow({ label, value, labelSpan, trailingSpan = 1 }: PlanningTotalRowProps) {
   return (
-    <tr className="border-t border-line/60 text-sm font-semibold">
+    <tr className="border-t border-line text-sm font-semibold">
       <td className="py-2 pr-2" colSpan={labelSpan}>
         {label}
       </td>

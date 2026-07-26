@@ -43,13 +43,13 @@ export function Modal({ open, title, children, onClose }: ModalProps) {
       role="dialog"
     >
       <Button ariaLabel="Close modal" className="absolute inset-0" onClick={onClose} type="button" unstyled />
-      <div className="relative z-10 w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-surface p-5 shadow-xl max-h-[calc(100dvh-2rem)]">
+      <div className="relative z-10 w-full max-w-lg overflow-y-auto rounded-lg border border-line bg-surface p-5 shadow-xl max-h-[calc(100dvh-2rem)]">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-serif text-xl">{title}</h3>
+          <h3 className="text-base font-semibold tracking-tight">{title}</h3>
           <Tooltip content="Close dialog">
             <Button
               aria-label="Close dialog"
-              className="inline-flex size-8 items-center justify-center rounded-md text-foreground/75 transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="inline-flex size-8 items-center justify-center rounded-md text-foreground/75 transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
               iconOnly
               onClick={onClose}
               type="button"

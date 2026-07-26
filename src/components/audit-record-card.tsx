@@ -25,7 +25,7 @@ function formatRecordValue(value: unknown): string {
  */
 export function AuditRecordCard({ title, table, id, exists, data }: AuditRecordCardProps) {
   return (
-    <article className="rounded-xl border border-line/80 bg-surface p-4">
+    <article className="rounded-xl border border-line bg-surface p-4">
       <p className="text-xs uppercase tracking-[0.08em] text-foreground/70">{title}</p>
       <p className="mt-1 text-sm">
         {table} · {id}

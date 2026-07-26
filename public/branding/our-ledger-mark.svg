@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Our Ledger">
+  <title>Our Ledger</title>
+  <!--
+    Single evenodd path: the bolt is a cutout, not a second colour, so the mark
+    reads correctly on any background and can be tinted with one fill.
+  -->
+  <path
+    fill="#38bdf8"
+    fill-rule="evenodd"
+    d="M32 3.5 55.5 12v18.6c0 14.4-9.6 24.6-23.5 30.9C18.1 55.2 8.5 45 8.5 30.6V12L32 3.5Zm4.4 12.9L20.6 36.2h9.2l-2.2 15.4 15.8-19.8h-9.2l2.2-15.4Z"
+  />
+</svg>

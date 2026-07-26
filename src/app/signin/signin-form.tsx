@@ -64,39 +64,36 @@ export function SignInForm({ showDeveloperAccess = true }: { showDeveloperAccess
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Button
         aria-label="Continue with Google sign in"
-        className="inline-flex h-11 items-center justify-center gap-3 rounded-lg border border-[#dadce0] bg-white px-4 text-[15px] font-medium text-[#1f1f1f] shadow-[0_1px_2px_rgba(60,64,67,0.08)] transition-[background-color,box-shadow] hover:bg-[#f8f9fa] hover:shadow-[0_1px_3px_rgba(60,64,67,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-70"
+        className="w-full gap-3"
+        disabled={isGoogleLoading}
         onClick={handleGoogleSignIn}
+        size="lg"
         type="button"
-        unstyled
+        variant="secondary"
       >
         <GoogleMark />
-        <span>{isGoogleLoading ? "Redirecting..." : "Continue with Google"}</span>
+        <span>{isGoogleLoading ? "Redirecting…" : "Continue with Google"}</span>
       </Button>
 
       {showDeveloperAccess ? (
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-line" />
+        <>
+          <div className="flex items-center gap-4">
+            <span aria-hidden className="h-px flex-1 bg-line" />
+            <span className="text-xs font-medium tracking-wide text-foreground/45 uppercase">Developer access</span>
+            <span aria-hidden className="h-px flex-1 bg-line" />
           </div>
-          <p className="relative mx-auto w-fit bg-surface px-3 text-xs uppercase tracking-[0.14em] text-foreground/60">
-            Developer access
-          </p>
-        </div>
-      ) : null}
 
-      {showDeveloperAccess ? (
-        <form
-          onSubmit={async (event) => {
-            event.preventDefault();
-            const formData = new FormData(event.currentTarget);
-            await handleCredentialsSignIn(formData);
-          }}
-          className="rounded-2xl border border-line/80 bg-surface-muted/35 p-4"
-        >
-          <div className="grid gap-3">
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              const formData = new FormData(event.currentTarget);
+              await handleCredentialsSignIn(formData);
+            }}
+          >
             <InputField
               label="Email"
               name="email"
@@ -120,14 +117,22 @@ export function SignInForm({ showDeveloperAccess = true }: { showDeveloperAccess
               value={passphrase}
               onChange={(event) => setPassphrase(event.target.value)}
             />
-          </div>
-          {error ? <p className="text-sm text-red-600">{error}</p> : null}
-          <div className="mt-3">
-            <Button ariaLabel="Sign in with developer credentials" startIcon={<LogIn className="size-4" />} type="submit">
+            {error ? (
+              <p className="rounded-md bg-critical-soft px-3 py-2 text-sm text-critical" role="alert">
+                {error}
+              </p>
+            ) : null}
+            <Button
+              ariaLabel="Sign in with developer credentials"
+              className="w-full"
+              size="lg"
+              startIcon={<LogIn className="size-4" />}
+              type="submit"
+            >
               Sign In
             </Button>
-          </div>
-        </form>
+          </form>
+        </>
       ) : null}
     </div>
   );

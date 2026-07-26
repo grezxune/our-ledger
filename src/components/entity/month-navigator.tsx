@@ -29,7 +29,7 @@ export function MonthNavigator({ month, onMonthChange, className }: MonthNavigat
         type="button"
         variant="secondary"
       />
-      <p aria-live="polite" className="min-w-32 text-center font-serif text-lg">
+      <p aria-live="polite" className="min-w-32 text-center text-base font-semibold tabular-figures">
         {formatMonthLabel(month)}
       </p>
       <Button

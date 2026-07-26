@@ -22,7 +22,7 @@ export function AuditEventList({ events, emptyMessage }: AuditEventListProps) {
         <li key={event.id}>
           <Link
             aria-label={`View audit event ${toAuditActionLabel(event.action)}`}
-            className="group flex items-start justify-between gap-3 rounded-lg border border-line/80 bg-surface px-3 py-2 transition hover:border-accent/60 hover:bg-accent/5"
+            className="group flex items-start justify-between gap-3 rounded-lg border border-line bg-surface px-3 py-2 transition hover:border-accent/60 hover:bg-accent/5"
             href={`/audits/${event.id}`}
           >
             <div className="min-w-0 space-y-1">

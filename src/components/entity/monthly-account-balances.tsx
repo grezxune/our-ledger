@@ -106,7 +106,7 @@ export function MonthlyAccountBalances({
       <div className="mt-1 hidden md:block">
         <table className="w-full table-fixed text-sm">
           <tbody>
-            <tr className="border-t border-line/50 align-top">
+            <tr className="border-t border-line align-top">
               <td className="w-[52%] px-1 py-1.5">
                 <SelectField className={INLINE_SELECT_CLASS} cornerStyle="none" disabled={!hasAccounts} form={FORM_ID} label="Account" labelHidden name="accountId" options={hasAccounts ? accountOptions : [{ label: "Add an account first", value: "" }]} required />
               </td>
@@ -121,7 +121,7 @@ export function MonthlyAccountBalances({
                 </div>
               </td>
             </tr>
-            <tr className="border-b border-line/50">
+            <tr className="border-b border-line">
               <td className="px-1 pb-1.5" colSpan={3}>
                 <InputField autoComplete="off" className={`${INLINE_INPUT_CLASS} text-xs`} cornerStyle="none" form={FORM_ID} label="Notes" labelHidden name="notes" placeholder="Notes (optional)" />
               </td>
